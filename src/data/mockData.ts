@@ -87,9 +87,9 @@ export const MOCK_PROBLEMS: Problem[] = [
       'Only one valid answer exists.'
     ],
     starterCode: {
-      cpp: `#include <vector>\n#include <unordered_map>\n\nclass Solution {\npublic:\n    std::vector<int> twoSum(std::vector<int>& nums, int target) {\n        // Write your solution here\n        return {};\n    }\n};`,
+      cpp: `class Solution {\npublic:\n    std::vector<int> twoSum(std::vector<int>& nums, int target) {\n        // Write your solution here\n        return {};\n    }\n};`,
       python: `class Solution:\n    def twoSum(self, nums: list[int], target: int) -> list[int]:\n        # Write your solution here\n        pass`,
-      java: `import java.util.*;\n\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your solution here\n        return new int[]{};\n    }\n}`,
+      java: `class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your solution here\n        return new int[]{};\n    }\n}`,
       javascript: `/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nfunction twoSum(nums, target) {\n  // Write your solution here\n  return [];\n}`
     }
   },
@@ -352,9 +352,9 @@ export const MOCK_LEADERBOARD: LeaderboardUser[] = [
   },
   {
     rank: 42,
-    name: 'Alex Rivers (You)',
+    name: 'Student (You)',
     college: 'CampusCode Institute',
-    avatar: 'AR',
+    avatar: 'ST',
     problemsSolved: 142,
     rating: 1840,
     score: 1840,

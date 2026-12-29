@@ -1,13 +1,85 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TeacherLayout } from '../../components/teacher/TeacherLayout'
-import {
-  initialTeacherStats,
-  initialSubmissions,
-  initialStudents,
-} from '../../data/teacherMockData'
+import { api } from '../../services/api'
+
+interface DashboardStats {
+  totalStudents: number
+  activeStudents: number
+  newStudentsThisMonth: number
+  problemsCreated: number
+  totalProblemsInLibrary: number
+  totalSubmissions: number
+  submissionsThisWeek: number
+  acceptedSubmissions: number
+  overallAcceptanceRate: string
+  activeContests: number
+}
+
+interface RecentSubmissionItem {
+  id: string
+  studentName: string
+  studentEmail: string
+  problemTitle: string
+  language: string
+  status: string
+  statusCode?: string
+  submittedAt: string
+}
+
+interface TopPerformerItem {
+  id: string
+  name: string
+  email: string
+  department: string
+  problemsSolved: number
+  contestRating: number
+  avatarColor: string
+}
 
 export function TeacherDashboard() {
   const navigate = useNavigate()
+
+  const [stats, setStats] = useState<DashboardStats>({
+    totalStudents: 0,
+    activeStudents: 0,
+    newStudentsThisMonth: 0,
+    problemsCreated: 0,
+    totalProblemsInLibrary: 0,
+    totalSubmissions: 0,
+    submissionsThisWeek: 0,
+    acceptedSubmissions: 0,
+    overallAcceptanceRate: '0%',
+    activeContests: 0
+  })
+
+  const [recentSubmissions, setRecentSubmissions] = useState<RecentSubmissionItem[]>([])
+  const [topPerformers, setTopPerformers] = useState<TopPerformerItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadDashboardData = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await api.getTeacherDashboard()
+      if (res.success && res.data) {
+        if (res.data.stats) setStats(res.data.stats)
+        if (Array.isArray(res.data.recentSubmissions)) setRecentSubmissions(res.data.recentSubmissions)
+        if (Array.isArray(res.data.topPerformers)) setTopPerformers(res.data.topPerformers)
+      } else {
+        setError(res.message || 'Failed to load dashboard data.')
+      }
+    } catch {
+      setError('Network error while connecting to teacher dashboard services.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    loadDashboardData()
+  }, [])
 
   return (
     <TeacherLayout title="Teacher Overview">
@@ -18,8 +90,10 @@ export function TeacherDashboard() {
             <span className="tch-stat-label">Total Students</span>
             <span className="tch-stat-icon">👨‍🎓</span>
           </div>
-          <div className="tch-stat-value">{initialTeacherStats.totalStudents}</div>
-          <span style={{ fontSize: '11px', color: 'var(--color-green)' }}>+12 enrolled this month</span>
+          <div className="tch-stat-value">{loading ? '...' : stats.totalStudents}</div>
+          <span style={{ fontSize: '11px', color: 'var(--color-green)' }}>
+            +{stats.newStudentsThisMonth} enrolled this month
+          </span>
         </div>
 
         <div className="tch-stat-card">
@@ -27,8 +101,10 @@ export function TeacherDashboard() {
             <span className="tch-stat-label">Active Students</span>
             <span className="tch-stat-icon">🔥</span>
           </div>
-          <div className="tch-stat-value">{initialTeacherStats.activeStudents}</div>
-          <span style={{ fontSize: '11px', color: 'var(--color-muted)' }}>75% active in 7 days</span>
+          <div className="tch-stat-value">{loading ? '...' : stats.activeStudents}</div>
+          <span style={{ fontSize: '11px', color: 'var(--color-muted)' }}>
+            {stats.totalStudents > 0 ? `${Math.round((stats.activeStudents / stats.totalStudents) * 100)}% active in 30 days` : '0 active'}
+          </span>
         </div>
 
         <div className="tch-stat-card">
@@ -36,8 +112,10 @@ export function TeacherDashboard() {
             <span className="tch-stat-label">Problems Created</span>
             <span className="tch-stat-icon">💻</span>
           </div>
-          <div className="tch-stat-value">{initialTeacherStats.problemsCreated}</div>
-          <span style={{ fontSize: '11px', color: 'var(--color-accent2)' }}>Across 5 DSA topics</span>
+          <div className="tch-stat-value">{loading ? '...' : stats.problemsCreated}</div>
+          <span style={{ fontSize: '11px', color: 'var(--color-accent2)' }}>
+            In library repository
+          </span>
         </div>
 
         <div className="tch-stat-card">
@@ -45,8 +123,10 @@ export function TeacherDashboard() {
             <span className="tch-stat-label">Total Submissions</span>
             <span className="tch-stat-icon">📝</span>
           </div>
-          <div className="tch-stat-value">{initialTeacherStats.totalSubmissions.toLocaleString()}</div>
-          <span style={{ fontSize: '11px', color: 'var(--color-accent)' }}>+342 this week</span>
+          <div className="tch-stat-value">{loading ? '...' : stats.totalSubmissions.toLocaleString()}</div>
+          <span style={{ fontSize: '11px', color: 'var(--color-accent)' }}>
+            +{stats.submissionsThisWeek} this week
+          </span>
         </div>
 
         <div className="tch-stat-card">
@@ -54,8 +134,10 @@ export function TeacherDashboard() {
             <span className="tch-stat-label">Active Contests</span>
             <span className="tch-stat-icon">🏆</span>
           </div>
-          <div className="tch-stat-value">{initialTeacherStats.activeContests}</div>
-          <span style={{ fontSize: '11px', color: 'var(--color-orange)' }}>1 Live · 1 Upcoming</span>
+          <div className="tch-stat-value">{loading ? '...' : stats.activeContests}</div>
+          <span style={{ fontSize: '11px', color: 'var(--color-orange)' }}>
+            Department contests
+          </span>
         </div>
 
         <div className="tch-stat-card">
@@ -63,10 +145,36 @@ export function TeacherDashboard() {
             <span className="tch-stat-label">Acceptance Rate</span>
             <span className="tch-stat-icon">🎯</span>
           </div>
-          <div className="tch-stat-value">{initialTeacherStats.overallAcceptanceRate}</div>
-          <span style={{ fontSize: '11px', color: 'var(--color-green)' }}>Average student accuracy</span>
+          <div className="tch-stat-value">{loading ? '...' : stats.overallAcceptanceRate}</div>
+          <span style={{ fontSize: '11px', color: 'var(--color-green)' }}>
+            Average student accuracy
+          </span>
         </div>
       </div>
+
+      {error && (
+        <div style={{
+          background: 'rgba(239, 68, 68, 0.12)',
+          border: '1px solid rgba(239, 68, 68, 0.3)',
+          color: 'var(--color-red)',
+          padding: '12px 16px',
+          borderRadius: '8px',
+          fontSize: '13px',
+          marginBottom: '24px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center'
+        }}>
+          <span>⚠️ {error}</span>
+          <button
+            onClick={loadDashboardData}
+            className="tch-btn tch-btn-ghost"
+            style={{ padding: '4px 8px', fontSize: '12px' }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Two Grid Layout */}
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
@@ -97,10 +205,10 @@ export function TeacherDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {initialSubmissions.map((sub) => (
+                {recentSubmissions.map((sub) => (
                   <tr key={sub.id}>
                     <td>
-                      <div style={{ fontWeight: 600, color: '#f8fafc' }}>{sub.studentName}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--cc-foreground)' }}>{sub.studentName}</div>
                       <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>{sub.studentEmail}</div>
                     </td>
                     <td style={{ fontWeight: 500 }}>{sub.problemTitle}</td>
@@ -115,6 +223,27 @@ export function TeacherDashboard() {
                 ))}
               </tbody>
             </table>
+
+            {!loading && recentSubmissions.length === 0 && (
+              <div style={{
+                padding: '40px 20px',
+                textAlign: 'center',
+                color: 'var(--color-muted)',
+                fontSize: '13px'
+              }}>
+                <div style={{ fontSize: '24px', marginBottom: '8px' }}>📝</div>
+                <div>No student submissions yet.</div>
+                <div style={{ fontSize: '11.5px', marginTop: '4px' }}>
+                  When students run or submit solutions, they will appear here in real time.
+                </div>
+              </div>
+            )}
+
+            {loading && recentSubmissions.length === 0 && (
+              <div style={{ padding: '30px', textAlign: 'center', color: 'var(--color-muted)', fontSize: '13px' }}>
+                Loading recent submissions...
+              </div>
+            )}
           </div>
         </div>
 
@@ -134,7 +263,7 @@ export function TeacherDashboard() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {initialStudents.slice(0, 5).map((std) => (
+            {topPerformers.map((std) => (
               <div
                 key={std.id}
                 onClick={() => navigate('/teacher/students')}
@@ -144,7 +273,7 @@ export function TeacherDashboard() {
                   gap: '12px',
                   padding: '10px 12px',
                   borderRadius: '8px',
-                  background: 'rgba(255,255,255,0.02)',
+                  background: 'var(--cc-surface)',
                   border: '1px solid var(--color-border)',
                   cursor: 'pointer',
                   transition: 'background 0.15s',
@@ -166,7 +295,7 @@ export function TeacherDashboard() {
                   {std.name.substring(0, 2).toUpperCase()}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: '13px', color: '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--cc-foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {std.name}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>
@@ -181,6 +310,27 @@ export function TeacherDashboard() {
                 </div>
               </div>
             ))}
+
+            {!loading && topPerformers.length === 0 && (
+              <div style={{
+                padding: '30px 16px',
+                textAlign: 'center',
+                color: 'var(--color-muted)',
+                fontSize: '13px'
+              }}>
+                <div style={{ fontSize: '24px', marginBottom: '8px' }}>👨‍🎓</div>
+                <div>No students registered yet.</div>
+                <div style={{ fontSize: '11.5px', marginTop: '4px' }}>
+                  As students sign up and solve problems, their ratings will appear here.
+                </div>
+              </div>
+            )}
+
+            {loading && topPerformers.length === 0 && (
+              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--color-muted)', fontSize: '13px' }}>
+                Loading top performers...
+              </div>
+            )}
           </div>
         </div>
       </div>

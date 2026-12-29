@@ -1,145 +1,164 @@
-import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import React, { useState, useEffect } from 'react'
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
+import { AlertCircle, ArrowRight } from 'lucide-react'
 import { AuthLayout } from '../components/AuthLayout'
+import {
+  ccErrorAlertStyle,
+  ccInputStyle,
+  ccLabelStyle,
+  ccSignalBtnStyle,
+} from '../components/ui/PlatformUI'
+import { api, getStoredUser, clearAuth } from '../services/api'
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (searchParams.get('expired') === 'true') {
+      setError('Your session has expired or is invalid. Please log in again.')
+    } else if (searchParams.get('denied') === 'true') {
+      setError('Access denied. Student privileges are required. Teachers must use the Teacher Portal.')
+    }
+  }, [searchParams])
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!email || !password) {
+      setError('Please enter your credentials.')
+      return
+    }
+    setError('')
     setLoading(true)
-    setTimeout(() => {
+
+    try {
+      const res = await api.login(email.trim(), password, 'STUDENT')
+
+      if (!res.success) {
+        setError(res.message || 'Invalid credentials')
+        return
+      }
+
+      const user = getStoredUser('STUDENT')
+      if (user && user.role !== 'STUDENT' && user.role !== 'ADMIN') {
+        clearAuth('STUDENT')
+        setError('Access denied: This portal is for students only. Teachers must log in via the Teacher Portal.')
+        return
+      }
+
+      const redirectPath = (location.state as any)?.from?.pathname || '/dashboard'
+      navigate(redirectPath)
+    } catch {
+      setError('Network error. Please check if the server is running.')
+    } finally {
       setLoading(false)
-      navigate('/dashboard')
-    }, 400)
+    }
   }
 
   return (
-    <AuthLayout title="Welcome Back" subtitle="Log in to access your problems, contests, and progress">
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <AuthLayout
+      eyebrow="Student Portal"
+      title="Welcome Back"
+      subtitle="Log in to access your problems, contests, and progress."
+    >
+      {/* Quick switcher */}
+      <div
+        className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[var(--cc-border)] bg-[var(--cc-surface)] px-3.5 py-2.5 text-xs"
+      >
+        <span className="text-[var(--cc-muted-foreground)]">Are you faculty?</span>
+        <div className="flex items-center gap-2.5">
+          <Link to="/login-portal" className="text-[var(--cc-muted-foreground)] hover:text-[var(--cc-foreground)]">
+            Portal Choice
+          </Link>
+          <span className="opacity-30">|</span>
+          <Link to="/teacher/login" className="font-semibold text-[var(--cc-foreground)] hover:text-[var(--cc-signal-ink)]">
+            Teacher Login →
+          </Link>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {error && (
+          <div style={ccErrorAlertStyle}>
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+            {(error.toLowerCase().includes('create an account') || error.toLowerCase().includes('register')) && (
+              <div className="mt-2 pl-6">
+                <Link to="/signup" className="font-semibold underline underline-offset-4">
+                  Click here to create a student account →
+                </Link>
+              </div>
+            )}
+            {error.toLowerCase().includes('teacher portal') && (
+              <div className="mt-2 pl-6">
+                <Link to="/teacher/login" className="font-semibold underline underline-offset-4">
+                  Go to Teacher Portal →
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
         <div>
-          <label style={{
-            display: 'block', fontFamily: 'var(--font-display)', fontSize: '0.85rem',
-            fontWeight: 600, color: 'var(--color-text)', marginBottom: '8px',
-          }}>
+          <label htmlFor="student-email" style={ccLabelStyle}>
             Email or Username
           </label>
           <input
-            type="email"
+            id="student-email"
+            type="text"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="student@college.edu"
-            style={{
-              width: '100%',
-              padding: '12px 16px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid var(--color-border)',
-              color: '#f8fafc',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.9rem',
-              outline: 'none',
-              transition: 'border-color 0.2s, box-shadow 0.2s',
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = 'var(--color-accent)'
-              e.target.style.boxShadow = '0 0 0 3px rgba(34,211,238,0.12)'
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = 'var(--color-border)'
-              e.target.style.boxShadow = 'none'
-            }}
+            style={ccInputStyle}
           />
         </div>
 
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <label style={{
-              fontFamily: 'var(--font-display)', fontSize: '0.85rem',
-              fontWeight: 600, color: 'var(--color-text)',
-            }}>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="student-password" style={{ ...ccLabelStyle, marginBottom: 0 }}>
               Password
             </label>
             <Link
               to="/forgot-password"
-              style={{
-                fontFamily: 'var(--font-body)', fontSize: '0.8rem',
-                color: 'var(--color-accent)', textDecoration: 'none',
-              }}
+              className="text-xs font-medium text-[var(--cc-signal-ink)] hover:underline"
             >
               Forgot Password?
             </Link>
           </div>
           <input
+            id="student-password"
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            style={{
-              width: '100%',
-              padding: '12px 16px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid var(--color-border)',
-              color: '#f8fafc',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.9rem',
-              outline: 'none',
-              transition: 'border-color 0.2s, box-shadow 0.2s',
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = 'var(--color-accent)'
-              e.target.style.boxShadow = '0 0 0 3px rgba(34,211,238,0.12)'
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = 'var(--color-border)'
-              e.target.style.boxShadow = 'none'
-            }}
+            style={ccInputStyle}
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          style={{
-            marginTop: '8px',
-            width: '100%',
-            padding: '14px',
-            borderRadius: '8px',
-            background: 'var(--color-accent)',
-            color: '#080c14',
-            fontFamily: 'var(--font-display)',
-            fontWeight: 700,
-            fontSize: '0.95rem',
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: '0 4px 20px rgba(34,211,238,0.3)',
-            transition: 'opacity 0.15s, transform 0.15s',
-            opacity: loading ? 0.7 : 1,
-          }}
+          style={{ ...ccSignalBtnStyle, width: '100%', padding: '12px 18px', marginTop: '6px', opacity: loading ? 0.65 : 1 }}
         >
-          {loading ? 'Logging in...' : 'Sign In →'}
+          <span>{loading ? 'Logging in…' : 'Sign In'}</span>
+          {!loading && <ArrowRight className="size-4" />}
         </button>
 
-        <div style={{ textAlign: 'center', marginTop: '12px' }}>
-          <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--color-muted)' }}>
-            Don't have an account?{' '}
-          </span>
-          <Link
-            to="/signup"
-            style={{
-              fontFamily: 'var(--font-body)', fontSize: '0.85rem',
-              fontWeight: 600, color: 'var(--color-accent)', textDecoration: 'none',
-            }}
-          >
+        <p className="mt-2 text-center text-sm text-[var(--cc-muted-foreground)]">
+          Don't have an account?{' '}
+          <Link to="/signup" className="font-semibold text-[var(--cc-signal-ink)] hover:underline">
             Create Account
           </Link>
-        </div>
+        </p>
       </form>
     </AuthLayout>
   )

@@ -3,6 +3,7 @@ import './styles/teacher.css'
 
 // Student Pages
 import { LandingPage } from './pages/LandingPage'
+import { LoginEntryPage } from './pages/LoginEntryPage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
@@ -15,6 +16,7 @@ import { SubmissionsPage } from './pages/SubmissionsPage'
 import { ContestsPage } from './pages/ContestsPage'
 import { ContestDetailPage } from './pages/ContestDetailPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
+import { StudentProtectedRoute } from './components/StudentProtectedRoute'
 
 // Teacher Pages
 import { TeacherSignup } from './pages/teacher/TeacherSignup'
@@ -30,13 +32,21 @@ import { TeacherSubmissions } from './pages/teacher/TeacherSubmissions'
 import { TeacherAnalytics } from './pages/teacher/TeacherAnalytics'
 import { TeacherProfile } from './pages/teacher/TeacherProfile'
 import { TeacherSettings } from './pages/teacher/TeacherSettings'
+import { TeacherProtectedRoute } from './components/teacher/TeacherProtectedRoute'
+import { AuthProvider } from './context/AuthContext'
 
 export default function App() {
   return (
     <Router>
-      <Routes>
+      <AuthProvider>
+        <Routes>
         {/* Public & Student Auth Routes */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/login-portal" element={<LoginEntryPage />} />
+        <Route path="/portal" element={<LoginEntryPage />} />
+        <Route path="/auth" element={<LoginEntryPage />} />
+        <Route path="/login-entry" element={<LoginEntryPage />} />
+        <Route path="/login/select" element={<LoginEntryPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -44,7 +54,10 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         {/* Core Student Application Routes */}
-        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route
+          path="/dashboard"
+          element={<StudentProtectedRoute><DashboardPage /></StudentProtectedRoute>}
+        />
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/problems/:id" element={<ProblemDetailPage />} />
         <Route path="/submissions" element={<SubmissionsPage />} />
@@ -52,23 +65,57 @@ export default function App() {
         <Route path="/contests/:id" element={<ContestDetailPage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
 
-        {/* Teacher Authentication Routes */}
+        {/* Teacher Authentication Routes (Public) */}
         <Route path="/teacher/signup" element={<TeacherSignup />} />
         <Route path="/teacher/login" element={<TeacherLogin />} />
 
-        {/* Teacher Panel Management Routes */}
-        <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
-        <Route path="/teacher/students" element={<TeacherStudents />} />
-        <Route path="/teacher/problems" element={<TeacherProblems />} />
-        <Route path="/teacher/problems/create" element={<CreateProblem />} />
-        <Route path="/teacher/test-cases" element={<TeacherTestCases />} />
-        <Route path="/teacher/contests" element={<TeacherContests />} />
-        <Route path="/teacher/contests/create" element={<CreateContest />} />
-        <Route path="/teacher/submissions" element={<TeacherSubmissions />} />
-        <Route path="/teacher/analytics" element={<TeacherAnalytics />} />
-        <Route path="/teacher/profile" element={<TeacherProfile />} />
-        <Route path="/teacher/settings" element={<TeacherSettings />} />
+        {/* Teacher Panel Management Routes (Protected) */}
+        <Route
+          path="/teacher/dashboard"
+          element={<TeacherProtectedRoute><TeacherDashboard /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/students"
+          element={<TeacherProtectedRoute><TeacherStudents /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/problems"
+          element={<TeacherProtectedRoute><TeacherProblems /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/problems/create"
+          element={<TeacherProtectedRoute><CreateProblem /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/test-cases"
+          element={<TeacherProtectedRoute><TeacherTestCases /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/contests"
+          element={<TeacherProtectedRoute><TeacherContests /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/contests/create"
+          element={<TeacherProtectedRoute><CreateContest /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/submissions"
+          element={<TeacherProtectedRoute><TeacherSubmissions /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/analytics"
+          element={<TeacherProtectedRoute><TeacherAnalytics /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/profile"
+          element={<TeacherProtectedRoute><TeacherProfile /></TeacherProtectedRoute>}
+        />
+        <Route
+          path="/teacher/settings"
+          element={<TeacherProtectedRoute><TeacherSettings /></TeacherProtectedRoute>}
+        />
       </Routes>
+      </AuthProvider>
     </Router>
   )
 }

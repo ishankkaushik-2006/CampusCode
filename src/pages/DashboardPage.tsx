@@ -1,5 +1,71 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  CheckCircle2,
+  ChevronDown,
+  CircleDot,
+  Code2,
+  Compass,
+  FileCode2,
+  Flame,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Play,
+  Target,
+  TrendingUp,
+  Trophy,
+  Zap,
+} from 'lucide-react'
+import { api } from '../services/api'
+import { useAuth } from '../context/AuthContext'
+import { BrandLogo, DifficultyBadge, PageEyebrow, VerdictBadge } from '../components/ui/PlatformUI'
+
+interface StudentProgressData {
+  totalSolved: number
+  easySolved: number
+  mediumSolved: number
+  hardSolved: number
+  rating: number
+  library: {
+    totalProblems: number
+    easy: number
+    medium: number
+    hard: number
+  }
+  topicProgress: {
+    topic: string
+    solved: number
+    total: number
+  }[]
+  solvedProblems: {
+    id: string
+    slug?: string
+    title: string
+    difficulty: string
+    category: string
+    tags: string[]
+  }[]
+  recentAcceptedSubmissions: {
+    id: string
+    problemId: string
+    problemTitle: string
+    language: string
+    runtime?: number
+    createdAt: string
+  }[]
+}
+
+const SIDEBAR_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
+  { id: 'problems', label: 'Problem Set', icon: Code2, path: '/problems' },
+  { id: 'contests', label: 'Contests', icon: Trophy, path: '/contests' },
+  { id: 'submissions', label: 'Submissions', icon: FileCode2, path: '/submissions' },
+  { id: 'leaderboard', label: 'Leaderboard', icon: Flame, path: '/leaderboard' },
+] as const
 
 export function DashboardPage() {
   const navigate = useNavigate()
@@ -7,10 +73,47 @@ export function DashboardPage() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const { user, displayName, initials, email, logout } = useAuth()
+  const [progress, setProgress] = useState<StudentProgressData | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadDashboardData() {
+      setLoading(true)
+      try {
+        const progRes = await api.getProgress()
+        if (progRes.success && progRes.data) {
+          setProgress(progRes.data)
+        }
+      } catch {
+        // Fallback gracefully
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadDashboardData()
+  }, [])
 
   const handleLogout = () => {
-    navigate('/')
+    logout()
+    navigate('/login')
   }
+
+  const firstName = user?.name ? user.name.split(' ')[0] : displayName
+  const totalSolved = progress?.totalSolved ?? user?.progress?.totalSolved ?? 0
+  const totalLibrary = progress?.library?.totalProblems ?? 5
+
+  const easyTotal = progress?.library?.easy ?? 0
+  const easySolved = progress?.easySolved ?? 0
+  const easyPct = easyTotal > 0 ? Math.min(100, Math.round((easySolved / easyTotal) * 100)) : 0
+
+  const medTotal = progress?.library?.medium ?? 0
+  const medSolved = progress?.mediumSolved ?? 0
+  const medPct = medTotal > 0 ? Math.min(100, Math.round((medSolved / medTotal) * 100)) : 0
+
+  const hardTotal = progress?.library?.hard ?? 0
+  const hardSolved = progress?.hardSolved ?? 0
+  const hardPct = hardTotal > 0 ? Math.min(100, Math.round((hardSolved / hardTotal) * 100)) : 0
 
   return (
     <div className="dash-app">
@@ -23,110 +126,133 @@ export function DashboardPage() {
       {/* Sidebar Navigation */}
       <aside className={`dash-sidebar ${mobileDrawerOpen ? 'drawer-open' : ''}`}>
         <div className="sidebar-header">
-          <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div className="logo-mark">⚡</div>
-            <span style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: '18px', color: '#f8fafc' }}>
-              Campus<span style={{ color: 'var(--cyan)' }}>Code</span>
-            </span>
-          </Link>
+          <BrandLogo size={30} to="/" />
         </div>
 
-        <nav className="sidebar-nav">
-          {[
-            { id: 'dashboard', label: 'Dashboard', icon: '📊', path: '/dashboard' },
-            { id: 'problems', label: 'Problem Set', icon: '💻', path: '/problems' },
-            { id: 'contests', label: 'Live Contests', icon: '🏆', path: '/contests' },
-            { id: 'submissions', label: 'Submissions', icon: '📝', path: '/submissions' },
-            { id: 'leaderboard', label: 'Leaderboard', icon: '🔥', path: '/leaderboard' },
-          ].map((item) => (
+        <nav className="sidebar-nav" aria-label="Student Navigation">
+          {SIDEBAR_ITEMS.map(({ id, label, icon: Icon, path }) => (
             <div
-              key={item.id}
-              className={`nav-item ${activeNav === item.id ? 'active' : ''}`}
+              key={id}
+              className={`nav-item ${activeNav === id ? 'active' : ''}`}
               onClick={() => {
-                setActiveNav(item.id)
+                setActiveNav(id)
                 setMobileDrawerOpen(false)
-                navigate(item.path)
+                navigate(path)
               }}
             >
-              <span className="nav-icon">{item.icon}</span>
-              <span>{item.label}</span>
+              <span className="nav-icon">
+                <Icon className="size-4" strokeWidth={1.75} />
+              </span>
+              <span>{label}</span>
             </div>
           ))}
         </nav>
 
         <div className="sidebar-footer">
           <button
+            type="button"
             onClick={handleLogout}
             className="btn btn-ghost btn-full"
-            style={{ fontSize: '13.5px', justifyContent: 'flex-start' }}
+            style={{ fontSize: '13px', justifyContent: 'flex-start' }}
           >
-            <span>🚪</span>
+            <LogOut className="size-4" />
             <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
-      {/* Main Content Dashboard */}
+      {/* Main Content */}
       <main className="dash-main">
         {/* Topbar Header */}
         <header className="dash-topbar">
           <div className="topbar-left">
             <button
+              type="button"
               className="mobile-menu-btn"
               onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
+              aria-label="Toggle menu"
             >
-              ☰
+              <Menu className="size-4" />
             </button>
-            <div className="search-box">
-              <span className="search-icon">🔍</span>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="Search problems, topics, or tags..."
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') navigate('/problems')
-                }}
-              />
-              <span className="search-shortcut">Ctrl K</span>
-            </div>
+            <span className="hidden font-cc-mono text-[11px] uppercase tracking-[0.12em] text-[var(--cc-muted-foreground)] sm:inline">
+              Student Workspace
+            </span>
           </div>
 
           <div className="topbar-right">
-            {/* Notification Bell */}
             <div className="notif-wrapper">
-              <button className="icon-btn" onClick={() => setNotifOpen(!notifOpen)}>
-                🔔
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => {
+                  setNotifOpen(!notifOpen)
+                  setProfileOpen(false)
+                }}
+                aria-label="Notifications"
+              >
+                <Bell className="size-4" />
                 <span className="unread-dot" />
               </button>
               <div className={`notif-popover ${notifOpen ? 'open' : ''}`}>
                 <div className="notif-header">
                   <span>Notifications</span>
-                  <span style={{ fontSize: '11px', color: 'var(--cyan-soft)', cursor: 'pointer' }}>Mark read</span>
+                  <button
+                    type="button"
+                    onClick={() => setNotifOpen(false)}
+                    className="text-[11px] font-medium normal-case tracking-normal text-[var(--cc-signal-ink)] hover:underline"
+                  >
+                    Close
+                  </button>
                 </div>
                 <div className="notif-list">
-                  <div className="notif-item unread" onClick={() => navigate('/contests/contest-1')} style={{ cursor: 'pointer' }}>
-                    <div className="notif-title">Weekly Coding Contest #42 starts in 2 hours!</div>
-                    <div className="notif-time">10 mins ago</div>
+                  <div className="notif-item unread">
+                    <div className="notif-title">Weekly Challenge #42 is Live!</div>
+                    <div className="notif-time">Contests</div>
                   </div>
-                  <div className="notif-item" onClick={() => navigate('/problems/1')} style={{ cursor: 'pointer' }}>
-                    <div className="notif-title">Solution accepted for Two Sum!</div>
-                    <div className="notif-time">Yesterday</div>
+                  <div className="notif-item">
+                    <div className="notif-title">Practice library ready for Judge0</div>
+                    <div className="notif-time">Platform</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Profile Dropdown */}
             <div className="profile-wrapper">
-              <button className="profile-btn" onClick={() => setProfileOpen(!profileOpen)}>
-                <div className="avatar">AR</div>
-                <span className="profile-name">Alex Rivers</span>
-                <span style={{ fontSize: '10px', color: 'var(--text-dim)' }}>▼</span>
+              <button
+                type="button"
+                className="profile-btn"
+                onClick={() => {
+                  setProfileOpen(!profileOpen)
+                  setNotifOpen(false)
+                }}
+                title={email || displayName}
+              >
+                <div className="avatar">{initials}</div>
+                <span className="profile-name">{displayName}</span>
+                <ChevronDown className="size-3.5 text-[var(--cc-muted-foreground)]" />
               </button>
               <div className={`profile-dropdown ${profileOpen ? 'open' : ''}`}>
-                <div className="dropdown-item" onClick={() => navigate('/dashboard')}>📊 Dashboard</div>
-                <div className="dropdown-item" onClick={() => navigate('/submissions')}>📝 Submissions</div>
-                <div className="dropdown-item" onClick={handleLogout} style={{ color: 'var(--red)' }}>🚪 Sign Out</div>
+                <div className="mb-1 border-b border-[var(--cc-border)] px-2.5 pb-2.5 pt-1.5">
+                  <div className="text-[13px] font-semibold text-[var(--cc-foreground)]">{displayName}</div>
+                  {email && (
+                    <div className="mt-0.5 truncate font-cc-mono text-[11px] text-[var(--cc-muted-foreground)]">
+                      {email}
+                    </div>
+                  )}
+                </div>
+                <div className="dropdown-item" onClick={() => { setProfileOpen(false); navigate('/dashboard') }}>
+                  <LayoutDashboard className="size-4 text-[var(--cc-muted-foreground)]" /> Dashboard
+                </div>
+                <div className="dropdown-item" onClick={() => { setProfileOpen(false); navigate('/submissions') }}>
+                  <FileCode2 className="size-4 text-[var(--cc-muted-foreground)]" /> Submissions
+                </div>
+                <div
+                  className="dropdown-item"
+                  onClick={() => { setProfileOpen(false); handleLogout() }}
+                  style={{ color: 'var(--cc-destructive)' }}
+                >
+                  <LogOut className="size-4" /> Sign Out
+                </div>
               </div>
             </div>
           </div>
@@ -137,182 +263,203 @@ export function DashboardPage() {
           {/* Welcome Banner */}
           <div className="welcome-card">
             <div className="welcome-text">
-              <h1>Welcome back, Alex! 👋</h1>
-              <p>You've solved <strong>142 problems</strong> and hold a <strong>12-day streak</strong>. Keep pushing!</p>
+              <div className="mb-2.5">
+                <PageEyebrow>Student Dashboard</PageEyebrow>
+              </div>
+              <h1>Welcome back, {firstName}.</h1>
+              <p>
+                You&apos;ve solved{' '}
+                <strong className="text-[var(--cc-foreground)]">
+                  {totalSolved} of {totalLibrary} problems
+                </strong>{' '}
+                in the CampusCode library. Pick your next challenge and keep moving.
+              </p>
             </div>
             <div className="welcome-ctas">
-              <button className="btn btn-primary" onClick={() => navigate('/problems')}>
-                <span>▶ Continue Practice</span>
+              <button type="button" className="btn btn-signal" onClick={() => navigate('/problems')}>
+                <Play className="size-3.5" />
+                <span>Continue Practice</span>
               </button>
-              <button className="btn btn-ghost" onClick={() => navigate('/contests')}>
-                <span>🏆 Join Contest</span>
+              <button type="button" className="btn btn-ghost" onClick={() => navigate('/contests')}>
+                <Trophy className="size-3.5" />
+                <span>Join Contest</span>
               </button>
             </div>
           </div>
 
-          {/* Quick Stats Grid */}
+          {/* Quick Stats Grid — Ruled paper style */}
           <div className="stats-grid-5">
             <div className="stat-card" onClick={() => navigate('/problems')} style={{ cursor: 'pointer' }}>
-              <div className="stat-icon">🎯</div>
-              <div className="stat-val">142 / 1200</div>
+              <div className="stat-icon"><Target className="size-4" /></div>
+              <div className="stat-val">{totalSolved} / {totalLibrary}</div>
               <div className="stat-lbl">Problems Solved</div>
-              <div className="stat-sub">+6 this week</div>
+              <div className="stat-sub">Overall Progress</div>
             </div>
             <div className="stat-card">
-              <div className="stat-icon">🔥</div>
-              <div className="stat-val">12 Days</div>
-              <div className="stat-lbl">Current Streak</div>
-              <div className="stat-sub">Personal Best!</div>
+              <div className="stat-icon" style={{ color: 'var(--cc-pass-ink)' }}><CircleDot className="size-4" /></div>
+              <div className="stat-val">{easySolved} / {easyTotal}</div>
+              <div className="stat-lbl">Easy Solved</div>
+              <div className="stat-sub">{easyPct}% completed</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon" style={{ color: 'var(--cc-signal-ink)' }}><CircleDot className="size-4" /></div>
+              <div className="stat-val">{medSolved} / {medTotal}</div>
+              <div className="stat-lbl">Medium Solved</div>
+              <div className="stat-sub" style={{ color: 'var(--cc-signal-ink)' }}>{medPct}% completed</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon" style={{ color: 'var(--cc-destructive)' }}><CircleDot className="size-4" /></div>
+              <div className="stat-val">{hardSolved} / {hardTotal}</div>
+              <div className="stat-lbl">Hard Solved</div>
+              <div className="stat-sub" style={{ color: 'var(--cc-muted-foreground)' }}>{hardPct}% completed</div>
             </div>
             <div className="stat-card" onClick={() => navigate('/leaderboard')} style={{ cursor: 'pointer' }}>
-              <div className="stat-icon">🏆</div>
-              <div className="stat-val">Rank #42</div>
-              <div className="stat-lbl">College Rank</div>
-              <div className="stat-sub">Top 5% Student</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon">⚡</div>
-              <div className="stat-val">1,840 XP</div>
-              <div className="stat-lbl">Total Experience</div>
-              <div className="stat-sub">Level 8 Coder</div>
-            </div>
-            <div className="stat-card" onClick={() => navigate('/submissions')} style={{ cursor: 'pointer' }}>
-              <div className="stat-icon">📊</div>
-              <div className="stat-val">74.2%</div>
-              <div className="stat-lbl">Accuracy Rate</div>
-              <div className="stat-sub">189 Submissions</div>
+              <div className="stat-icon"><Zap className="size-4" /></div>
+              <div className="stat-val">{progress?.rating ?? 1000} XP</div>
+              <div className="stat-lbl">Coding Rating</div>
+              <div className="stat-sub">Active Rank</div>
             </div>
           </div>
 
-          {/* Main Two Column Layout */}
+          {/* Two Column Layout */}
           <div className="dash-two-col">
             {/* Left Main Column */}
             <div className="dash-column">
-              {/* Daily Challenge Card */}
-              <div className="daily-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="xp-badge">⚡ DAILY CHALLENGE · +50 XP</span>
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: '12px', color: 'var(--text-dim)' }}>Expires in 6h 24m</span>
-                </div>
-                <div>
-                  <h3 style={{ fontFamily: 'var(--display)', fontSize: '18px', fontWeight: 700, margin: '6px 0' }}>
-                    Lowest Common Ancestor of a Binary Search Tree
-                  </h3>
-                  <p style={{ fontSize: '13.5px', color: 'var(--text-dim)', margin: 0 }}>
-                    Given a binary search tree (BST), find the lowest common ancestor (LCA) node of two given nodes in the BST.
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '4px' }}>
-                  <span className="difficulty-tag" style={{ background: 'rgba(245,158,11,0.12)', color: 'var(--orange)', borderColor: 'rgba(245,158,11,0.3)' }}>
-                    ● Medium
-                  </span>
-                  <span style={{ fontSize: '12px', color: 'var(--text-dimmer)', fontFamily: 'var(--mono)' }}>Tree · Depth-First Search</span>
+              {/* Solved Problems */}
+              <div className="widget-card">
+                <div className="widget-header">
+                  <div className="widget-title">
+                    <CheckCircle2 className="size-4 text-[var(--cc-pass-ink)]" />
+                    <span>My Solved Problems ({progress?.solvedProblems?.length || 0})</span>
+                  </div>
                   <button
-                    className="btn btn-primary"
-                    onClick={() => navigate('/problems/4')}
-                    style={{ marginLeft: 'auto', padding: '8px 18px', fontSize: '13px' }}
+                    type="button"
+                    className="widget-link inline-flex items-center gap-1"
+                    onClick={() => navigate('/problems')}
                   >
-                    Solve Now →
+                    Browse All <ArrowUpRight className="size-3.5" />
                   </button>
                 </div>
-              </div>
 
-              {/* Recommended Problems */}
-              <div className="widget-card">
-                <div className="widget-header">
-                  <div className="widget-title">
-                    <span>💻 Recommended for You</span>
+                {loading ? (
+                  <div className="py-6 text-center text-sm text-[var(--cc-muted-foreground)]">
+                    Loading solved problems…
                   </div>
-                  <span className="widget-link" style={{ cursor: 'pointer' }} onClick={() => navigate('/problems')}>
-                    View All Problems →
-                  </span>
-                </div>
-
-                <div className="probs-grid">
-                  {[
-                    { id: '2', title: 'Reverse Linked List', diff: 'Easy', color: 'var(--green)', bg: 'rgba(52,211,153,0.12)', tags: ['Linked List', 'Two Pointers'], acc: '72.4%' },
-                    { id: '3', title: 'Container With Most Water', diff: 'Medium', color: 'var(--orange)', bg: 'rgba(245,158,11,0.12)', tags: ['Array', 'Greedy'], acc: '54.1%' },
-                    { id: '1', title: 'Two Sum', diff: 'Easy', color: 'var(--green)', bg: 'rgba(52,211,153,0.12)', tags: ['Hash Table', 'Array'], acc: '74.2%' },
-                    { id: '5', title: 'Word Break II', diff: 'Hard', color: 'var(--pink)', bg: 'rgba(232,118,198,0.12)', tags: ['Dynamic Programming', 'Trie'], acc: '38.2%' },
-                  ].map((p) => (
-                    <div key={p.id} className="prob-card" onClick={() => navigate(`/problems/${p.id}`)} style={{ cursor: 'pointer' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div className="prob-title">{p.title}</div>
-                        <span className="difficulty-tag" style={{ background: p.bg, color: p.color, borderColor: p.color + '40' }}>
-                          {p.diff}
-                        </span>
-                      </div>
-                      <div className="prob-tags">
-                        {p.tags.map((t) => (
-                          <span key={t} className="prob-tag">{t}</span>
-                        ))}
-                      </div>
-                      <div className="prob-footer">
-                        <span>Accuracy: {p.acc}</span>
-                        <span style={{ color: 'var(--cyan-soft)', fontWeight: 600 }}>Solve ➔</span>
-                      </div>
+                ) : !progress?.solvedProblems || progress.solvedProblems.length === 0 ? (
+                  <div className="empty-card">
+                    <div className="empty-icon"><Target className="size-7" strokeWidth={1.5} /></div>
+                    <div className="mb-1 font-cc-display text-base font-semibold text-[var(--cc-foreground)]">
+                      No Problems Solved Yet
                     </div>
-                  ))}
-                </div>
+                    <p className="mx-auto mb-4 max-w-sm text-sm text-[var(--cc-muted-foreground)]">
+                      Solve your first coding challenge from the Problem Library to track your
+                      accepted solutions here.
+                    </p>
+                    <button type="button" className="btn btn-primary" onClick={() => navigate('/problems')}>
+                      Explore Problems <ArrowRight className="size-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="probs-grid">
+                    {progress.solvedProblems.map((prob) => (
+                      <div
+                        key={prob.id}
+                        className="prob-card"
+                        onClick={() => navigate(`/problems/${prob.id}`)}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="prob-title">{prob.title}</div>
+                          <DifficultyBadge level={prob.difficulty} />
+                        </div>
+                        <div className="prob-tags">
+                          {Array.isArray(prob.tags) && prob.tags.map((t) => (
+                            <span key={t} className="prob-tag">{t}</span>
+                          ))}
+                        </div>
+                        <div className="prob-footer">
+                          <span className="font-cc-mono text-[11px] font-medium text-[var(--cc-pass-ink)]">
+                            ✓ Solved
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-cc-mono text-[11px] font-medium text-[var(--cc-foreground)]">
+                            Review <ArrowRight className="size-3" />
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* Recent Submissions Table */}
+              {/* Recent Accepted Submissions */}
               <div className="widget-card">
                 <div className="widget-header">
                   <div className="widget-title">
-                    <span>📝 Recent Submissions</span>
+                    <FileCode2 className="size-4 text-[var(--cc-signal-ink)]" />
+                    <span>Recent Accepted Submissions</span>
                   </div>
-                  <span className="widget-link" style={{ cursor: 'pointer' }} onClick={() => navigate('/submissions')}>
-                    View History →
-                  </span>
+                  <button
+                    type="button"
+                    className="widget-link inline-flex items-center gap-1"
+                    onClick={() => navigate('/submissions')}
+                  >
+                    View All <ArrowUpRight className="size-3.5" />
+                  </button>
                 </div>
 
                 <div className="sub-table-wrapper">
-                  <table className="sub-table">
-                    <thead>
-                      <tr>
-                        <th>Status</th>
-                        <th>Problem</th>
-                        <th>Language</th>
-                        <th>Runtime</th>
-                        <th>Time</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr onClick={() => navigate('/problems/1')} style={{ cursor: 'pointer' }}>
-                        <td><span className="status-badge badge-ac">✓ Accepted</span></td>
-                        <td style={{ fontWeight: 600, color: 'var(--text)' }}>Two Sum</td>
-                        <td style={{ fontFamily: 'var(--mono)' }}>C++ 17</td>
-                        <td style={{ fontFamily: 'var(--mono)' }}>4ms</td>
-                        <td>2 hours ago</td>
-                      </tr>
-                      <tr onClick={() => navigate('/problems/3')} style={{ cursor: 'pointer' }}>
-                        <td><span className="status-badge badge-wa">✗ Wrong Answer</span></td>
-                        <td style={{ fontWeight: 600, color: 'var(--text)' }}>Container With Most Water</td>
-                        <td style={{ fontFamily: 'var(--mono)' }}>Python 3</td>
-                        <td style={{ fontFamily: 'var(--mono)' }}>—</td>
-                        <td>5 hours ago</td>
-                      </tr>
-                      <tr onClick={() => navigate('/problems/2')} style={{ cursor: 'pointer' }}>
-                        <td><span className="status-badge badge-ac">✓ Accepted</span></td>
-                        <td style={{ fontWeight: 600, color: 'var(--text)' }}>Reverse Linked List</td>
-                        <td style={{ fontFamily: 'var(--mono)' }}>Java 21</td>
-                        <td style={{ fontFamily: 'var(--mono)' }}>0ms</td>
-                        <td>1 day ago</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  {loading ? (
+                    <div className="py-6 text-center text-sm text-[var(--cc-muted-foreground)]">
+                      Loading submissions…
+                    </div>
+                  ) : !progress?.recentAcceptedSubmissions || progress.recentAcceptedSubmissions.length === 0 ? (
+                    <div className="py-8 text-center text-sm text-[var(--cc-muted-foreground)]">
+                      No accepted submissions recorded yet. Submit a solution to see it here.
+                    </div>
+                  ) : (
+                    <table className="sub-table">
+                      <thead>
+                        <tr>
+                          <th>Status</th>
+                          <th>Problem</th>
+                          <th>Language</th>
+                          <th>Runtime</th>
+                          <th>Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {progress.recentAcceptedSubmissions.map((sub) => (
+                          <tr
+                            key={sub.id}
+                            onClick={() => navigate(`/problems/${sub.problemId}`)}
+                            style={{ cursor: 'pointer' }}
+                          >
+                            <td><VerdictBadge status="Accepted" /></td>
+                            <td className="font-semibold">{sub.problemTitle}</td>
+                            <td className="font-cc-mono text-xs">{sub.language}</td>
+                            <td className="font-cc-mono text-xs text-[var(--cc-muted-foreground)]">
+                              {sub.runtime !== undefined && sub.runtime !== null ? `${sub.runtime}ms` : '—'}
+                            </td>
+                            <td className="font-cc-mono text-xs text-[var(--cc-muted-foreground)]">
+                              {sub.createdAt ? new Date(sub.createdAt).toLocaleDateString() : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Right Side Column */}
+            {/* Right Column */}
             <div className="dash-column">
-              {/* Topic Progress Breakdown */}
+              {/* Difficulty Breakdown */}
               <div className="widget-card">
                 <div className="widget-header">
                   <div className="widget-title">
-                    <span>📈 DSA Mastery Progress</span>
+                    <TrendingUp className="size-4 text-[var(--cc-signal-ink)]" />
+                    <span>Difficulty Breakdown</span>
                   </div>
                 </div>
 
@@ -320,94 +467,118 @@ export function DashboardPage() {
                   <div className="progress-item">
                     <div className="progress-header">
                       <span>Easy Problems</span>
-                      <span style={{ color: 'var(--green)' }}>78 / 100</span>
+                      <span className="font-cc-mono text-xs text-[var(--cc-pass-ink)]">{easySolved} / {easyTotal}</span>
                     </div>
                     <div className="progress-track">
-                      <div className="progress-fill easy" style={{ width: '78%' }} />
+                      <div className="progress-fill easy" style={{ width: `${easyPct}%` }} />
                     </div>
                   </div>
 
                   <div className="progress-item">
                     <div className="progress-header">
                       <span>Medium Problems</span>
-                      <span style={{ color: 'var(--orange)' }}>54 / 150</span>
+                      <span className="font-cc-mono text-xs text-[var(--cc-signal-ink)]">{medSolved} / {medTotal}</span>
                     </div>
                     <div className="progress-track">
-                      <div className="progress-fill medium" style={{ width: '36%' }} />
+                      <div className="progress-fill medium" style={{ width: `${medPct}%` }} />
                     </div>
                   </div>
 
                   <div className="progress-item">
                     <div className="progress-header">
                       <span>Hard Problems</span>
-                      <span style={{ color: 'var(--pink)' }}>10 / 50</span>
+                      <span className="font-cc-mono text-xs text-[var(--cc-foreground)]">{hardSolved} / {hardTotal}</span>
                     </div>
                     <div className="progress-track">
-                      <div className="progress-fill hard" style={{ width: '20%' }} />
+                      <div className="progress-fill hard" style={{ width: `${hardPct}%` }} />
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Leaderboard Preview Widget */}
+              {/* Topic-Wise Progress */}
               <div className="widget-card">
                 <div className="widget-header">
                   <div className="widget-title">
-                    <span>🏆 College Leaderboard</span>
+                    <Compass className="size-4 text-[var(--cc-signal-ink)]" />
+                    <span>Topic-Wise Progress</span>
                   </div>
-                  <span className="widget-link" style={{ cursor: 'pointer' }} onClick={() => navigate('/leaderboard')}>
-                    Full Board →
-                  </span>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  {progress?.topicProgress && progress.topicProgress.length > 0 ? (
+                    progress.topicProgress.map((tp) => {
+                      const pct = tp.total > 0 ? Math.min(100, Math.round((tp.solved / tp.total) * 100)) : 0
+                      return (
+                        <div key={tp.topic} className="border-b border-[var(--cc-border)] pb-3 last:border-b-0 last:pb-0">
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <span className="text-[13px] font-medium text-[var(--cc-foreground)]">
+                              {tp.topic}
+                            </span>
+                            <span className="font-cc-mono text-xs text-[var(--cc-muted-foreground)]">
+                              {tp.solved} / {tp.total}
+                            </span>
+                          </div>
+                          <div className="flex h-1.5 overflow-hidden rounded-[2px] text-[var(--cc-ink)]">
+                            <span
+                              style={{
+                                width: `${pct}%`,
+                                background: pct === 100 ? 'var(--cc-pass)' : 'var(--cc-signal)',
+                                transition: 'width 0.35s ease',
+                              }}
+                            />
+                            <span className="cc-hatch-bar flex-1 opacity-50" />
+                          </div>
+                        </div>
+                      )
+                    })
+                  ) : (
+                    <div className="py-3 text-xs text-[var(--cc-muted-foreground)]">
+                      Topic metrics will appear once progress data loads.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Quick Leaderboard Snapshot */}
+              <div className="widget-card">
+                <div className="widget-header">
+                  <div className="widget-title">
+                    <Trophy className="size-4 text-[var(--cc-signal-ink)]" />
+                    <span>Leaderboard</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="widget-link inline-flex items-center gap-1"
+                    onClick={() => navigate('/leaderboard')}
+                  >
+                    Full Board <ArrowUpRight className="size-3.5" />
+                  </button>
                 </div>
 
                 <div className="leader-list">
                   {[
-                    { rank: '🥇', name: 'Rohan Sharma', score: '3,450 XP' },
-                    { rank: '🥈', name: 'Priya Verma', score: '3,120 XP' },
-                    { rank: '🥉', name: 'Karan Patel', score: '2,980 XP' },
-                    { rank: '#42', name: 'Alex Rivers (You)', score: '1,840 XP', highlight: true },
+                    { rank: 1, name: 'Rohan Sharma', score: '3,450 XP' },
+                    { rank: 2, name: 'Priya Verma', score: '3,120 XP' },
+                    { rank: 3, name: 'Karan Patel', score: '2,980 XP' },
+                    { rank: '—', name: `${firstName} (You)`, score: `${progress?.rating ?? 1000} XP`, highlight: true },
                   ].map((l, i) => (
-                    <div key={i} className={`leader-row ${l.highlight ? 'highlight' : ''}`} onClick={() => navigate('/leaderboard')} style={{ cursor: 'pointer' }}>
-                      <span className="rank-badge">{l.rank}</span>
-                      <span style={{ flex: 1 }}>{l.name}</span>
-                      <span style={{ fontFamily: 'var(--mono)', fontSize: '12px' }}>{l.score}</span>
+                    <div
+                      key={i}
+                      className={`leader-row ${l.highlight ? 'highlight' : ''}`}
+                      onClick={() => navigate('/leaderboard')}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <span
+                        className="rank-badge"
+                        style={{ color: l.rank === 1 ? 'var(--cc-signal-ink)' : 'var(--cc-muted-foreground)' }}
+                      >
+                        {l.rank}
+                      </span>
+                      <span className="flex-1 truncate">{l.name}</span>
+                      <span className="font-cc-mono text-xs">{l.score}</span>
                     </div>
                   ))}
-                </div>
-              </div>
-
-              {/* Achievements Grid */}
-              <div className="widget-card">
-                <div className="widget-header">
-                  <div className="widget-title">
-                    <span>🎖️ Badges Unlocked</span>
-                  </div>
-                </div>
-
-                <div className="achieve-grid">
-                  <div className="achieve-card" title="10 Day Streak">
-                    <div className="achieve-icon">🔥</div>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '12.5px' }}>Streak Master</div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-dimmer)' }}>10 Days</div>
-                    </div>
-                  </div>
-
-                  <div className="achieve-card" title="100 Solved">
-                    <div className="achieve-icon">💯</div>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '12.5px' }}>Century</div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-dimmer)' }}>100 Solved</div>
-                    </div>
-                  </div>
-
-                  <div className="achieve-card locked" title="Locked: Solve 50 DP Problems">
-                    <div className="achieve-icon">🧠</div>
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '12.5px' }}>DP Wizard</div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-dimmer)' }}>Locked</div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>

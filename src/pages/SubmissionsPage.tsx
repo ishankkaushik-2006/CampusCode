@@ -1,146 +1,198 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight, Code2, FileCode2, X } from 'lucide-react'
 import { AppHeader } from '../components/AppHeader'
 import { MOCK_SUBMISSIONS, Submission } from '../data/mockData'
+import { api } from '../services/api'
+import { PageEyebrow, VerdictBadge } from '../components/ui/PlatformUI'
 
 export function SubmissionsPage() {
+  const [submissionsList, setSubmissionsList] = useState<Submission[]>([])
   const [selectedSub, setSelectedSub] = useState<Submission | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadBackendSubmissions() {
+      setLoading(true)
+      const res = await api.getSubmissions({ limit: 50 })
+      if (res.success && res.data?.submissions) {
+        const mapped: Submission[] = res.data.submissions.map((s: any) => {
+          let statusText: any = 'Wrong Answer'
+          if (s.status === 'ACCEPTED') statusText = 'Accepted'
+          else if (s.status === 'WRONG_ANSWER') statusText = 'Wrong Answer'
+          else if (s.status === 'COMPILATION_ERROR') statusText = 'Compilation Error'
+          else if (s.status === 'RUNTIME_ERROR') statusText = 'Runtime Error'
+          else if (s.status === 'TIME_LIMIT_EXCEEDED') statusText = 'Time Limit Exceeded'
+          else if (s.status === 'MEMORY_LIMIT_EXCEEDED') statusText = 'Memory Limit Exceeded'
+          else if (s.status === 'INTERNAL_ERROR') statusText = 'Internal Error'
+          else if (s.status === 'IN_QUEUE' || s.status === 'RUNNING' || s.status === 'PENDING') statusText = 'Evaluating'
+
+          return {
+            id: s.id,
+            problemId: s.problemId,
+            problemTitle: s.problemTitle || s.Problem?.title || 'Problem',
+            status: statusText,
+            language: s.language || 'CPP',
+            runtime: s.runtime !== undefined && s.runtime !== null ? `${s.runtime} ms` : '—',
+            memory: s.memory !== undefined && s.memory !== null ? `${s.memory} MB` : '—',
+            submittedAt: s.createdAt ? new Date(s.createdAt).toLocaleString() : 'Just now',
+            code: s.sourceCode || '',
+          }
+        })
+        setSubmissionsList(mapped)
+      } else {
+        setSubmissionsList(MOCK_SUBMISSIONS)
+      }
+      setLoading(false)
+    }
+
+    loadBackendSubmissions()
+  }, [])
+
+  const handleViewCode = async (sub: Submission) => {
+    if (sub.code) {
+      setSelectedSub(sub)
+      return
+    }
+    setSelectedSub({ ...sub, code: 'Fetching submission source code...' })
+    const res = await api.getSubmission(sub.id)
+    if (res.success && res.data?.submission?.sourceCode) {
+      setSelectedSub({ ...sub, code: res.data.submission.sourceCode })
+    } else {
+      setSelectedSub({ ...sub, code: '// Source code could not be loaded.' })
+    }
+  }
 
   return (
-    <div style={{ background: 'var(--color-bg)', minHeight: '100vh', color: 'var(--color-text)' }}>
+    <div className="min-h-screen bg-[var(--cc-background)] text-[var(--cc-foreground)]">
       <AppHeader activeTab="/submissions" />
 
-      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '36px 24px 80px' }}>
-        {/* Banner */}
-        <div style={{
-          background: 'radial-gradient(600px 200px at 0% 0%, rgba(167,139,250,0.1), transparent 70%), var(--color-surface)',
-          border: '1px solid var(--color-border)',
-          borderRadius: '16px',
-          padding: '32px',
-          marginBottom: '32px',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px',
-        }}>
-          <div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 8px' }}>
-              Submissions History 📝
-            </h1>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.92rem', color: 'var(--color-muted)', margin: 0 }}>
-              Track all your code submissions, execution runtimes, memory footprints, and evaluation results.
-            </p>
+      <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        {/* Header Banner */}
+        <div
+          className="mb-8 rounded-md border border-[var(--cc-border)] bg-[var(--cc-card)] p-6 sm:p-8"
+          style={{ boxShadow: '5px 5px 0 0 var(--cc-border)' }}
+        >
+          <div className="mb-3">
+            <PageEyebrow>Evaluation Log</PageEyebrow>
+          </div>
+          <h1 className="font-cc-display text-3xl font-semibold tracking-tight text-[var(--cc-foreground)]">
+            Submissions History
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--cc-muted-foreground)]">
+            Track all your code submissions, execution runtimes, memory footprints, and Judge0
+            evaluation verdicts.
+          </p>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-hidden rounded-md border border-[var(--cc-border)] bg-[var(--cc-card)]">
+          <div className="overflow-x-auto">
+            <table className="sub-table">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Problem</th>
+                  <th>Language</th>
+                  <th>Runtime</th>
+                  <th>Memory</th>
+                  <th>Submitted At</th>
+                  <th style={{ textAlign: 'right' }}>Code</th>
+                </tr>
+              </thead>
+              <tbody>
+                {submissionsList.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-14 text-center">
+                      <FileCode2 className="mx-auto mb-3 size-8 text-[var(--cc-muted-foreground)]" strokeWidth={1.5} />
+                      <div className="font-cc-display text-lg font-semibold text-[var(--cc-foreground)]">
+                        {loading ? 'Loading submissions…' : 'No submissions found'}
+                      </div>
+                      <p className="mt-1 text-sm text-[var(--cc-muted-foreground)]">
+                        {loading
+                          ? 'Fetching your submission records from the server…'
+                          : 'Pick a problem and submit a solution to start building your history.'}
+                      </p>
+                      {!loading && (
+                        <Link to="/problems" className="btn btn-primary mt-5">
+                          Browse Problems <ArrowRight className="size-4" />
+                        </Link>
+                      )}
+                    </td>
+                  </tr>
+                ) : (
+                  submissionsList.map((sub) => (
+                    <tr key={sub.id}>
+                      <td><VerdictBadge status={sub.status} /></td>
+                      <td>
+                        <Link
+                          to={`/problems/${sub.problemId}`}
+                          className="font-semibold text-[var(--cc-foreground)] hover:text-[var(--cc-signal-ink)]"
+                        >
+                          {sub.problemTitle}
+                        </Link>
+                      </td>
+                      <td className="font-cc-mono text-xs">{sub.language}</td>
+                      <td className="font-cc-mono text-xs text-[var(--cc-muted-foreground)]">{sub.runtime}</td>
+                      <td className="font-cc-mono text-xs text-[var(--cc-muted-foreground)]">{sub.memory}</td>
+                      <td className="font-cc-mono text-xs text-[var(--cc-muted-foreground)]">{sub.submittedAt}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleViewCode(sub)}
+                          className="btn btn-ghost"
+                          style={{ padding: '5px 11px', fontSize: '12px' }}
+                        >
+                          <Code2 className="size-3.5" />
+                          View Code
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
 
-        {/* Submissions Table */}
-        <div style={{
-          background: 'var(--color-surface)',
-          border: '1px solid var(--color-border)',
-          borderRadius: '14px',
-          overflow: 'hidden',
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
-            <thead>
-              <tr style={{ background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--color-border)' }}>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase' }}>Status</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase' }}>Problem</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase' }}>Language</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase' }}>Runtime</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase' }}>Memory</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase' }}>Submitted At</th>
-                <th style={{ padding: '14px 20px', textAlign: 'right' }}>Code</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MOCK_SUBMISSIONS.map((sub) => {
-                const isAc = sub.status === 'Accepted'
-                const isWa = sub.status === 'Wrong Answer'
-                return (
-                  <tr
-                    key={sub.id}
-                    style={{ borderBottom: '1px solid var(--color-border)', transition: 'background 0.15s' }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.02)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                  >
-                    <td style={{ padding: '16px 20px' }}>
-                      <span style={{
-                        fontFamily: 'var(--font-mono)', fontSize: '11.5px', fontWeight: 600,
-                        padding: '4px 10px', borderRadius: '6px',
-                        color: isAc ? '#4ade80' : isWa ? '#f87171' : '#fb923c',
-                        background: isAc ? 'rgba(74,222,128,0.1)' : isWa ? 'rgba(248,113,113,0.1)' : 'rgba(251,146,60,0.1)',
-                        border: `1px solid ${isAc ? 'rgba(74,222,128,0.3)' : isWa ? 'rgba(248,113,113,0.3)' : 'rgba(251,146,60,0.3)'}`,
-                      }}>
-                        {isAc ? '✓ Accepted' : isWa ? '✗ Wrong Answer' : '⏱️ TLE'}
-                      </span>
-                    </td>
-                    <td style={{ padding: '16px 20px' }}>
-                      <Link
-                        to={`/problems/${sub.problemId}`}
-                        style={{ fontWeight: 600, color: '#f8fafc', textDecoration: 'none', fontFamily: 'var(--font-display)' }}
-                      >
-                        {sub.problemTitle}
-                      </Link>
-                    </td>
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>
-                      {sub.language}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', fontSize: '0.85rem', color: 'var(--color-muted)' }}>
-                      {sub.runtime}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', fontSize: '0.85rem', color: 'var(--color-muted)' }}>
-                      {sub.memory}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-                      {sub.submittedAt}
-                    </td>
-                    <td style={{ padding: '16px 20px', textAlign: 'right' }}>
-                      <button
-                        onClick={() => setSelectedSub(sub)}
-                        style={{
-                          background: 'transparent', border: '1px solid var(--color-border)',
-                          color: 'var(--color-accent)', borderRadius: '6px', padding: '5px 12px',
-                          fontFamily: 'var(--font-display)', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
-                        }}
-                      >
-                        View Code
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Code Inspection Modal */}
+        {/* Dark Editor Code Inspection Modal */}
         {selectedSub && (
-          <div style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)',
-            zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
-          }}>
-            <div style={{
-              background: 'var(--color-surface)', border: '1px solid var(--color-border)',
-              borderRadius: '16px', maxWidth: '640px', width: '100%', overflow: 'hidden',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.8)',
-            }}>
-              <div style={{
-                padding: '16px 20px', borderBottom: '1px solid var(--color-border)',
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              }}>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', fontWeight: 700, margin: 0, color: '#f8fafc' }}>
-                  Submission: {selectedSub.problemTitle}
-                </h3>
+          <div
+            onClick={() => setSelectedSub(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-5"
+            style={{
+              background: 'color-mix(in oklab, var(--cc-ink) 60%, transparent)',
+              backdropFilter: 'blur(4px)',
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[700px] overflow-hidden rounded-md border border-[var(--cc-ink)] bg-[var(--cc-editor)]"
+              style={{ boxShadow: '10px 10px 0 0 var(--cc-ink)' }}
+            >
+              <div className="flex items-center justify-between border-b border-[var(--cc-editor-line)] px-5 py-3.5">
+                <div className="min-w-0">
+                  <h3 className="truncate font-cc-display text-base font-semibold text-[var(--cc-editor-fg)]">
+                    {selectedSub.problemTitle}
+                  </h3>
+                  <p className="mt-0.5 font-cc-mono text-[11px] text-[var(--cc-editor-dim)]">
+                    {selectedSub.language} · {selectedSub.status} · {selectedSub.submittedAt}
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={() => setSelectedSub(null)}
-                  style={{ background: 'transparent', border: 'none', color: 'var(--color-muted)', fontSize: '1.2rem', cursor: 'pointer' }}
+                  aria-label="Close code modal"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm border border-[var(--cc-editor-line)] text-[var(--cc-editor-dim)] hover:text-[var(--cc-editor-fg)]"
                 >
-                  ✕
+                  <X className="size-4" />
                 </button>
               </div>
-              <div style={{ padding: '20px' }}>
-                <pre style={{
-                  background: '#080c14', padding: '16px', borderRadius: '8px',
-                  fontFamily: 'var(--font-mono)', fontSize: '0.85rem', color: '#e2e8f0',
-                  overflowX: 'auto', maxHeight: '340px', lineHeight: 1.6, margin: 0,
-                }}>
+              <div className="p-5">
+                <pre
+                  className="overflow-x-auto rounded-sm border border-[var(--cc-editor-line)] bg-[var(--cc-editor-raised)] p-4 font-cc-mono text-[13px] leading-relaxed text-[var(--cc-editor-fg)]"
+                  style={{ maxHeight: '380px', margin: 0 }}
+                >
                   {selectedSub.code}
                 </pre>
               </div>

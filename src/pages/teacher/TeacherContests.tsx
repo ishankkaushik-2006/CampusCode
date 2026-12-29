@@ -69,7 +69,7 @@ export function TeacherContests() {
               {contests.map((cnt) => (
                 <tr key={cnt.id}>
                   <td>
-                    <div style={{ fontWeight: 600, color: '#f8fafc' }}>{cnt.name}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--cc-foreground)' }}>{cnt.name}</div>
                     <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>{cnt.description}</div>
                   </td>
                   <td>
@@ -120,11 +120,11 @@ export function TeacherContests() {
         <div className="tch-modal-overlay" onClick={() => setContestToDelete(null)}>
           <div className="tch-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px' }}>
             <div className="tch-modal-header">
-              <h3 className="tch-modal-title" style={{ color: '#ef4444' }}>⚠️ Delete Contest</h3>
+              <h3 className="tch-modal-title" style={{ color: 'var(--cc-destructive)' }}>⚠️ Delete Contest</h3>
               <button onClick={() => setContestToDelete(null)} style={{ background: 'transparent', border: 'none', color: 'var(--color-muted)', fontSize: '18px', cursor: 'pointer' }}>✕</button>
             </div>
             <div className="tch-modal-body">
-              <p style={{ fontSize: '14px', color: '#f8fafc', margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--cc-foreground)', margin: 0 }}>
                 Are you sure you want to delete this contest?
               </p>
               <p style={{ fontSize: '12px', color: 'var(--color-muted)', marginTop: '8px', margin: 0 }}>

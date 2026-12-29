@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Contest {
+  id                 String               @id
+  slug               String               @unique
+  title              String
+  description        String
+  startTime          DateTime
+  endTime            DateTime
+  status             ContestStatus        @default(UPCOMING)
+  isPublic           Boolean              @default(true)
+  createdById        String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime
+  User               User                 @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  ContestParticipant ContestParticipant[]
+  ContestProblem     ContestProblem[]
+  Submission         Submission[]
+
+  @@index([createdById])
+  @@index([startTime, endTime])
+  @@index([status])
+}
+
+model ContestParticipant {
+  id        String   @id
+  userId    String
+  contestId String
+  score     Int      @default(0)
+  rank      Int?
+  joinedAt  DateTime @default(now())
+  updatedAt DateTime
+  Contest   Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contestId])
+  @@index([contestId, score])
+  @@index([userId])
+}
+
+model ContestProblem {
+  id         String   @id
+  contestId  String
+  problemId  String
+  orderIndex Int      @default(0)
+  points     Int      @default(100)
+  createdAt  DateTime @default(now())
+  Contest    Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  Problem    Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([contestId, problemId])
+  @@index([contestId])
+  @@index([problemId])
+}
+
+model Problem {
+  id             String           @id
+  slug           String           @unique
+  title          String
+  description    String
+  difficulty     Difficulty
+  constraints    String[]
+  examples       Json
+  starterCode    Json
+  timeLimit      Int              @default(1000)
+  memoryLimit    Int              @default(256)
+  isPublished    Boolean          @default(true)
+  createdById    String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime
+  ContestProblem ContestProblem[]
+  User           User             @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  Submission     Submission[]
+  TestCase       TestCase[]
+
+  @@index([createdById])
+  @@index([difficulty])
+  @@index([isPublished])
+}
+
+model Submission {
+  id              String              @id
+  userId          String
+  problemId       String
+  contestId       String?
+  language        ProgrammingLanguage
+  sourceCode      String
+  status          SubmissionStatus    @default(PENDING)
+  runtime         Int?
+  memory          Int?
+  passedTestCases Int                 @default(0)
+  totalTestCases  Int                 @default(0)
+  errorMessage    String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime
+  Contest         Contest?            @relation(fields: [contestId], references: [id])
+  Problem         Problem             @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  User            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([contestId])
+  @@index([problemId])
+  @@index([status])
+  @@index([userId])
+  @@index([userId, problemId])
+}
+
+model TestCase {
+  id             String   @id
+  problemId      String
+  input          String
+  expectedOutput String
+  isSample       Boolean  @default(false)
+  isHidden       Boolean  @default(true)
+  explanation    String?
+  orderIndex     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime
+  Problem        Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId])
+}
+
+model User {
+  id                 String               @id
+  email              String               @unique
+  username           String               @unique
+  passwordHash       String
+  name               String
+  role               UserRole             @default(STUDENT)
+  avatarUrl          String?
+  bio                String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime
+  Contest            Contest[]
+  ContestParticipant ContestParticipant[]
+  Problem            Problem[]
+  Submission         Submission[]
+  UserProgress       UserProgress?
+
+  @@index([email])
+  @@index([role])
+  @@index([username])
+}
+
+model UserProgress {
+  id           String   @id
+  userId       String   @unique
+  totalSolved  Int      @default(0)
+  easySolved   Int      @default(0)
+  mediumSolved Int      @default(0)
+  hardSolved   Int      @default(0)
+  rating       Int      @default(1200)
+  updatedAt    DateTime
+  User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum ContestStatus {
+  UPCOMING
+  ONGOING
+  ENDED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ProgrammingLanguage {
+  CPP
+  PYTHON
+  JAVASCRIPT
+  TYPESCRIPT
+  JAVA
+  C
+}
+
+enum SubmissionStatus {
+  PENDING
+  IN_QUEUE
+  COMPILING
+  RUNNING
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  COMPILATION_ERROR
+  RUNTIME_ERROR
+  INTERNAL_ERROR
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
+  ADMIN
+}

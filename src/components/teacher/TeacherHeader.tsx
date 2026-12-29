@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { initialTeacherProfile } from '../../data/teacherMockData'
+import { Bell, ChevronDown, LogOut, Menu, Search, Settings, User } from 'lucide-react'
+import { api, getStoredUser, clearAuth } from '../../services/api'
 
 interface TeacherHeaderProps {
   title: string
@@ -12,22 +13,62 @@ export function TeacherHeader({ title, onToggleMobileMenu }: TeacherHeaderProps)
   const [notifOpen, setNotifOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
 
+  const stored = getStoredUser('TEACHER')
+  const [teacherName, setTeacherName] = useState<string>(stored?.name || 'Teacher')
+  const [department, setDepartment] = useState<string>('Faculty Member')
+
+  useEffect(() => {
+    let isMounted = true
+    async function loadProfile() {
+      const u = getStoredUser('TEACHER')
+      if (u?.name) {
+        setTeacherName(u.name)
+      }
+      try {
+        const res = await api.getTeacherProfile()
+        if (isMounted && res.success && res.data?.profile) {
+          if (res.data.profile.name) {
+            setTeacherName(res.data.profile.name)
+          }
+          if (res.data.profile.department) {
+            setDepartment(res.data.profile.department)
+          }
+        }
+      } catch {
+        // preserve local storage user
+      }
+    }
+    loadProfile()
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const avatar =
+    (teacherName || 'Teacher')
+      .trim()
+      .split(/\s+/)
+      .map((p) => p[0])
+      .filter(Boolean)
+      .join('')
+      .substring(0, 2)
+      .toUpperCase() || 'TC'
+
+  const handleLogout = () => {
+    clearAuth('TEACHER')
+    navigate('/teacher/login')
+  }
+
   return (
     <header className="tch-topbar">
       <div className="tch-topbar-left">
         <button
+          type="button"
           onClick={onToggleMobileMenu}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#f8fafc',
-            fontSize: '18px',
-            cursor: 'pointer',
-            display: 'none',
-          }}
-          className="tch-mobile-btn"
+          aria-label="Toggle menu"
+          className="tch-mobile-btn icon-btn"
         >
-          ☰
+          <Menu className="size-4" />
         </button>
         <h1 className="tch-page-title">{title}</h1>
       </div>
@@ -35,10 +76,10 @@ export function TeacherHeader({ title, onToggleMobileMenu }: TeacherHeaderProps)
       <div className="tch-topbar-right">
         {/* Search */}
         <div className="tch-search-box">
-          <span style={{ fontSize: '12px' }}>🔍</span>
+          <Search className="size-3.5 shrink-0 text-[var(--cc-muted-foreground)]" />
           <input
             type="text"
-            placeholder="Search students, problems, contests..."
+            placeholder="Search students, problems..."
             onKeyDown={(e) => {
               if (e.key === 'Enter') navigate('/teacher/problems')
             }}
@@ -48,54 +89,39 @@ export function TeacherHeader({ title, onToggleMobileMenu }: TeacherHeaderProps)
         {/* Notifications */}
         <div style={{ position: 'relative' }}>
           <button
-            onClick={() => setNotifOpen(!notifOpen)}
-            style={{
-              background: 'var(--color-surface2)',
-              border: '1px solid var(--color-border)',
-              borderRadius: '50%',
-              width: '36px',
-              height: '36px',
-              color: '#f8fafc',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              position: 'relative',
+            type="button"
+            onClick={() => {
+              setNotifOpen(!notifOpen)
+              setProfileOpen(false)
             }}
+            aria-label="Notifications"
+            className="icon-btn"
           >
-            🔔
-            <span style={{
-              position: 'absolute',
-              top: '6px',
-              right: '6px',
-              width: '7px',
-              height: '7px',
-              borderRadius: '50%',
-              background: 'var(--color-accent2)',
-            }} />
+            <Bell className="size-4" />
+            <span className="unread-dot" />
           </button>
 
           {notifOpen && (
-            <div style={{
-              position: 'absolute',
-              top: '44px',
-              right: 0,
-              width: '280px',
-              background: 'var(--color-surface)',
-              border: '1px solid var(--color-border)',
-              borderRadius: '10px',
-              padding: '12px',
-              boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
-              zIndex: 100,
-            }}>
-              <div style={{ fontWeight: 700, fontSize: '13px', color: '#f8fafc', marginBottom: '8px' }}>
-                Teacher Notifications
+            <div className="notif-popover open">
+              <div className="notif-header">
+                <span>Faculty Updates</span>
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen(false)}
+                  className="text-[11px] font-medium normal-case tracking-normal text-[var(--cc-signal-ink)] hover:underline"
+                >
+                  Close
+                </button>
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--color-muted)', padding: '6px 0', borderBottom: '1px solid var(--color-border)' }}>
-                📌 14 new submissions in Weekly Contest #42
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--color-muted)', padding: '6px 0' }}>
-                👨‍🎓 Alex Rivers submitted LCA solution
+              <div className="notif-list">
+                <div className="notif-item unread">
+                  <div className="notif-title">Recent submissions are ready to review</div>
+                  <div className="notif-time">Teacher Portal</div>
+                </div>
+                <div className="notif-item">
+                  <div className="notif-title">Manage test cases and problem sets</div>
+                  <div className="notif-time">Platform</div>
+                </div>
               </div>
             </div>
           )}
@@ -105,50 +131,55 @@ export function TeacherHeader({ title, onToggleMobileMenu }: TeacherHeaderProps)
         <div style={{ position: 'relative' }}>
           <div
             className="tch-profile-badge"
-            onClick={() => setProfileOpen(!profileOpen)}
+            onClick={() => {
+              setProfileOpen(!profileOpen)
+              setNotifOpen(false)
+            }}
           >
-            <div className="tch-avatar">{initialTeacherProfile.avatar}</div>
-            <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc' }}>{initialTeacherProfile.name}</span>
-              <span style={{ fontSize: '10px', color: 'var(--color-accent2)', fontWeight: 600 }}>{initialTeacherProfile.department}</span>
+            <div className="tch-avatar">{avatar}</div>
+            <div className="hidden text-left sm:flex sm:flex-col">
+              <span className="text-[13px] font-semibold leading-tight text-[var(--cc-foreground)]">
+                {teacherName}
+              </span>
+              <span className="font-cc-mono text-[10px] font-medium text-[var(--cc-signal-ink)]">
+                {department}
+              </span>
             </div>
-            <span style={{ fontSize: '10px', color: 'var(--color-muted)' }}>▼</span>
+            <ChevronDown className="size-3.5 text-[var(--cc-muted-foreground)]" />
           </div>
 
           {profileOpen && (
-            <div style={{
-              position: 'absolute',
-              top: '48px',
-              right: 0,
-              width: '180px',
-              background: 'var(--color-surface)',
-              border: '1px solid var(--color-border)',
-              borderRadius: '8px',
-              padding: '6px',
-              boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
-              zIndex: 100,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
-            }}>
+            <div
+              className="profile-dropdown open"
+              style={{ width: '190px' }}
+            >
               <div
-                className="tch-nav-item"
-                onClick={() => { setProfileOpen(false); navigate('/teacher/profile'); }}
+                className="dropdown-item"
+                onClick={() => {
+                  setProfileOpen(false)
+                  navigate('/teacher/profile')
+                }}
               >
-                👤 Profile
+                <User className="size-4 text-[var(--cc-muted-foreground)]" />
+                Profile
               </div>
               <div
-                className="tch-nav-item"
-                onClick={() => { setProfileOpen(false); navigate('/teacher/settings'); }}
+                className="dropdown-item"
+                onClick={() => {
+                  setProfileOpen(false)
+                  navigate('/teacher/settings')
+                }}
               >
-                ⚙️ Settings
+                <Settings className="size-4 text-[var(--cc-muted-foreground)]" />
+                Settings
               </div>
               <div
-                className="tch-nav-item"
-                onClick={() => navigate('/teacher/login')}
-                style={{ color: 'var(--color-red)' }}
+                className="dropdown-item"
+                onClick={handleLogout}
+                style={{ color: 'var(--cc-destructive)' }}
               >
-                🚪 Sign Out
+                <LogOut className="size-4" />
+                Sign Out
               </div>
             </div>
           )}

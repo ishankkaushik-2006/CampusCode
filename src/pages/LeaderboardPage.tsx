@@ -1,96 +1,115 @@
 import { useState } from 'react'
+import { Check, Trophy } from 'lucide-react'
 import { AppHeader } from '../components/AppHeader'
 import { MOCK_LEADERBOARD } from '../data/mockData'
+import { useAuth } from '../context/AuthContext'
+import { PageEyebrow } from '../components/ui/PlatformUI'
 
 export function LeaderboardPage() {
   const [filterCollege, setFilterCollege] = useState<'All' | 'My College'>('All')
+  const { user: authUser, displayName } = useAuth()
 
   return (
-    <div style={{ background: 'var(--color-bg)', minHeight: '100vh', color: 'var(--color-text)' }}>
+    <div className="min-h-screen bg-[var(--cc-background)] text-[var(--cc-foreground)]">
       <AppHeader activeTab="/leaderboard" />
 
-      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '36px 24px 80px' }}>
+      <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* Banner */}
-        <div style={{
-          background: 'radial-gradient(600px 200px at 0% 0%, rgba(34,211,238,0.12), transparent 70%), var(--color-surface)',
-          border: '1px solid var(--color-border)',
-          borderRadius: '16px',
-          padding: '32px',
-          marginBottom: '32px',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px',
-        }}>
+        <div
+          className="mb-8 flex flex-wrap items-end justify-between gap-6 rounded-md border border-[var(--cc-border)] bg-[var(--cc-card)] p-6 sm:p-8"
+          style={{ boxShadow: '5px 5px 0 0 var(--cc-border)' }}
+        >
           <div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 8px' }}>
-              Global Leaderboard 🔥
+            <div className="mb-3">
+              <PageEyebrow>Rankings</PageEyebrow>
+            </div>
+            <h1 className="font-cc-display text-3xl font-semibold tracking-tight text-[var(--cc-foreground)]">
+              Campus Leaderboard
             </h1>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.92rem', color: 'var(--color-muted)', margin: 0 }}>
-              Recognizing top student coders, college champions, and algorithmic problem solvers nationwide.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--cc-muted-foreground)]">
+              Recognizing consistent problem solvers across algorithms, contests, and ratings.
             </p>
           </div>
 
-          <div style={{ display: 'flex', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '4px' }}>
-            {(['All', 'My College'] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setFilterCollege(tab)}
-                style={{
-                  padding: '6px 16px', borderRadius: '7px',
-                  fontFamily: 'var(--font-display)', fontSize: '0.82rem',
-                  fontWeight: filterCollege === tab ? 600 : 500,
-                  color: filterCollege === tab ? '#f8fafc' : 'var(--color-muted)',
-                  background: filterCollege === tab ? 'rgba(34,211,238,0.15)' : 'transparent',
-                  border: 'none', cursor: 'pointer',
-                }}
-              >
-                {tab}
-              </button>
-            ))}
+          <div className="flex gap-1 rounded-sm border border-[var(--cc-border)] bg-[var(--cc-surface)] p-1">
+            {(['All', 'My College'] as const).map((tab) => {
+              const active = filterCollege === tab
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFilterCollege(tab)}
+                  className="cursor-pointer rounded-[3px] px-3.5 py-1.5 font-cc-mono text-xs font-medium transition-colors"
+                  style={{
+                    background: active ? 'var(--cc-ink)' : 'transparent',
+                    color: active ? 'var(--cc-ink-foreground)' : 'var(--cc-muted-foreground)',
+                  }}
+                >
+                  {tab}
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        {/* Top 3 Podium Showcase */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' }}>
-          {[MOCK_LEADERBOARD[1], MOCK_LEADERBOARD[0], MOCK_LEADERBOARD[2]].map((user, idx) => {
+        {/* Top 3 Podium */}
+        <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[MOCK_LEADERBOARD[1], MOCK_LEADERBOARD[0], MOCK_LEADERBOARD[2]].map((user) => {
             if (!user) return null
             const isFirst = user.rank === 1
-            const badgeColor = user.rank === 1 ? '#f59e0b' : user.rank === 2 ? '#94a3b8' : '#b45309'
 
             return (
               <div
                 key={user.rank}
+                className="flex flex-col items-center rounded-md border p-6 text-center"
                 style={{
-                  background: 'var(--color-surface)',
-                  border: `1px solid ${isFirst ? 'rgba(245,158,11,0.4)' : 'var(--color-border)'}`,
-                  borderRadius: '16px',
-                  padding: '24px',
-                  textAlign: 'center',
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px',
-                  boxShadow: isFirst ? '0 12px 32px rgba(245,158,11,0.1)' : 'none',
-                  transform: isFirst ? 'scale(1.04)' : 'none',
+                  background: isFirst ? 'var(--cc-ink)' : 'var(--cc-card)',
+                  color: isFirst ? 'var(--cc-ink-foreground)' : 'var(--cc-foreground)',
+                  borderColor: isFirst ? 'var(--cc-ink)' : 'var(--cc-border)',
+                  boxShadow: isFirst ? '6px 6px 0 0 var(--cc-signal)' : 'none',
                 }}
               >
-                <div style={{
-                  fontSize: '2rem', width: '56px', height: '56px', borderRadius: '50%',
-                  background: `${badgeColor}20`, border: `2px solid ${badgeColor}`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontFamily: 'var(--font-mono)', fontWeight: 800, color: badgeColor,
-                }}>
+                <span
+                  className="mb-3 inline-flex items-center gap-1 rounded-sm px-2 py-0.5 font-cc-mono text-[10.5px] font-semibold uppercase tracking-[0.1em]"
+                  style={{
+                    background: isFirst ? 'var(--cc-signal)' : 'var(--cc-surface)',
+                    color: isFirst ? 'var(--cc-signal-foreground)' : 'var(--cc-muted-foreground)',
+                  }}
+                >
+                  {isFirst && <Trophy className="size-3" />}
+                  Rank #{user.rank}
+                </span>
+
+                <div
+                  className="flex size-14 items-center justify-center rounded-sm border font-cc-mono text-lg font-semibold"
+                  style={{
+                    background: isFirst ? 'var(--cc-editor-raised)' : 'var(--cc-surface)',
+                    borderColor: isFirst ? 'var(--cc-editor-line)' : 'var(--cc-border)',
+                    color: isFirst ? 'var(--cc-signal)' : 'var(--cc-foreground)',
+                  }}
+                >
                   {user.avatar}
                 </div>
-                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: '#f8fafc' }}>
-                  {user.name}
-                </div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--color-muted)' }}>
+
+                <div className="mt-3 font-cc-display text-lg font-semibold">{user.name}</div>
+                <div
+                  className="text-xs"
+                  style={{ color: isFirst ? 'var(--cc-ink-muted)' : 'var(--cc-muted-foreground)' }}
+                >
                   {user.college}
                 </div>
-                <div style={{
-                  fontFamily: 'var(--font-mono)', fontSize: '1.1rem', fontWeight: 800,
-                  color: 'var(--color-accent)', marginTop: '4px',
-                }}>
+                <div
+                  className="mt-3 font-cc-mono text-xl font-semibold tabular-nums"
+                  style={{ color: isFirst ? 'var(--cc-signal)' : 'var(--cc-signal-ink)' }}
+                >
                   {user.score} XP
                 </div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--color-green)' }}>
-                  ✓ {user.problemsSolved} Problems Solved
+                <div
+                  className="mt-1 inline-flex items-center gap-1 font-cc-mono text-[11px]"
+                  style={{ color: isFirst ? 'var(--cc-pass)' : 'var(--cc-pass-ink)' }}
+                >
+                  <Check className="size-3.5" />
+                  {user.problemsSolved} Solved
                 </div>
               </div>
             )
@@ -98,57 +117,61 @@ export function LeaderboardPage() {
         </div>
 
         {/* Full Rankings Table */}
-        <div style={{
-          background: 'var(--color-surface)',
-          border: '1px solid var(--color-border)',
-          borderRadius: '14px',
-          overflow: 'hidden',
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
-            <thead>
-              <tr style={{ background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--color-border)' }}>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>Rank</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>Student</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>College / Institute</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>Problems Solved</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>Contest Rating</th>
-                <th style={{ padding: '14px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', textAlign: 'right' }}>Total XP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MOCK_LEADERBOARD.map((user) => {
-                const isYou = user.name.includes('(You)')
-                return (
-                  <tr
-                    key={user.rank}
-                    style={{
-                      borderBottom: '1px solid var(--color-border)',
-                      background: isYou ? 'rgba(34,211,238,0.08)' : 'transparent',
-                    }}
-                  >
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', fontWeight: 700, color: isYou ? 'var(--color-accent)' : '#f8fafc' }}>
-                      #{user.rank}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontWeight: 600, color: isYou ? 'var(--color-accent)' : '#f8fafc', fontFamily: 'var(--font-display)' }}>
-                      {user.name}
-                    </td>
-                    <td style={{ padding: '16px 20px', color: 'var(--color-muted)', fontFamily: 'var(--font-body)', fontSize: '0.85rem' }}>
-                      {user.college}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', color: 'var(--color-green)' }}>
-                      {user.problemsSolved}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', color: 'var(--color-muted)' }}>
-                      {user.rating}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-accent)', textAlign: 'right' }}>
-                      {user.score} XP
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+        <div className="overflow-hidden rounded-md border border-[var(--cc-border)] bg-[var(--cc-card)]">
+          <div className="overflow-x-auto">
+            <table className="sub-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Student</th>
+                  <th>College / Institute</th>
+                  <th>Problems Solved</th>
+                  <th>Contest Rating</th>
+                  <th style={{ textAlign: 'right' }}>Total XP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MOCK_LEADERBOARD.map((user) => {
+                  const isYou = user.name.includes('(You)') || user.rank === 42
+                  const studentName = isYou ? `${displayName} (You)` : user.name
+                  const studentCollege = isYou && authUser?.college ? authUser.college : user.college
+
+                  return (
+                    <tr
+                      key={user.rank}
+                      style={{
+                        background: isYou
+                          ? 'color-mix(in oklab, var(--cc-signal) 10%, var(--cc-card))'
+                          : undefined,
+                      }}
+                    >
+                      <td>
+                        <span
+                          className="inline-flex size-6 items-center justify-center rounded-xs font-cc-mono text-xs font-semibold"
+                          style={{
+                            background: user.rank === 1 ? 'var(--cc-signal)' : 'transparent',
+                            color: user.rank === 1 ? 'var(--cc-signal-foreground)' : 'var(--cc-muted-foreground)',
+                          }}
+                        >
+                          {user.rank}
+                        </span>
+                      </td>
+                      <td className="font-semibold text-[var(--cc-foreground)]">{studentName}</td>
+                      <td className="text-sm text-[var(--cc-muted-foreground)]">{studentCollege}</td>
+                      <td className="font-cc-mono text-xs text-[var(--cc-pass-ink)]">{user.problemsSolved}</td>
+                      <td className="font-cc-mono text-xs text-[var(--cc-muted-foreground)]">{user.rating}</td>
+                      <td
+                        className="font-cc-mono text-xs font-semibold text-[var(--cc-signal-ink)]"
+                        style={{ textAlign: 'right' }}
+                      >
+                        {user.score} XP
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </main>
     </div>

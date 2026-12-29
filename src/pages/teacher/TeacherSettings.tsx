@@ -25,11 +25,11 @@ export function TeacherSettings() {
       <div className="tch-card" style={{ maxWidth: '720px' }}>
         <h2 className="tch-card-title">🔔 Notification Preferences</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '13.5px', color: '#f8fafc' }}>
+          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '13.5px', color: 'var(--cc-foreground)' }}>
             <span>Email digest of weekly student performance</span>
             <input type="checkbox" checked={emailNotifs} onChange={(e) => setEmailNotifs(e.target.checked)} />
           </label>
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '13.5px', color: '#f8fafc' }}>
+          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '13.5px', color: 'var(--cc-foreground)' }}>
             <span>Instant notification on contest submissions</span>
             <input type="checkbox" checked={submissionAlerts} onChange={(e) => setSubmissionAlerts(e.target.checked)} />
           </label>
@@ -37,7 +37,7 @@ export function TeacherSettings() {
 
         <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '20px', marginTop: '10px' }}>
           <h2 className="tch-card-title">🛡️ Security & Access Control</h2>
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '13.5px', color: '#f8fafc' }}>
+          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '13.5px', color: 'var(--cc-foreground)' }}>
             <span>Automatically publish test cases after contest completion</span>
             <input type="checkbox" checked={autoPublish} onChange={(e) => setAutoPublish(e.target.checked)} />
           </label>

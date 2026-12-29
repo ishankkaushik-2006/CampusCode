@@ -83,14 +83,14 @@ export interface TeacherSubmission {
 }
 
 export const initialTeacherProfile: TeacherProfileData = {
-  id: 'tch-101',
-  name: 'Dr. Rajesh Sharma',
-  email: 'rajesh.sharma@campuscode.edu',
-  college: 'National Institute of Technology',
+  id: '',
+  name: 'Teacher',
+  email: 'teacher@campuscode.edu',
+  college: 'CampusCode Faculty',
   department: 'Computer Science & Engineering',
-  employeeId: 'EMP-9842',
-  phone: '+91 98765 43210',
-  avatar: 'RS',
+  employeeId: 'EMP-0001',
+  phone: '',
+  avatar: 'TC',
 }
 
 export const initialTeacherStats = {

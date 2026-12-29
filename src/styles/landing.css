@@ -1,0 +1,269 @@
+/*
+ * Scoped CampusCode Landing Page Design System
+ * Mirrors the Lovable reference (scholar-algorithm-league) using prefixed
+ * Tailwind v4 tokens (`cc-*`) so existing Student/Teacher/Auth dark-theme
+ * CSS variables remain completely untouched.
+ */
+
+@theme inline {
+  --font-cc-display: "Bricolage Grotesque", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-cc-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-cc-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-cc-background: var(--cc-background);
+  --color-cc-foreground: var(--cc-foreground);
+  --color-cc-surface: var(--cc-surface);
+  --color-cc-card: var(--cc-card);
+  --color-cc-card-foreground: var(--cc-card-foreground);
+  --color-cc-muted: var(--cc-muted);
+  --color-cc-muted-foreground: var(--cc-muted-foreground);
+  --color-cc-accent: var(--cc-accent);
+  --color-cc-border: var(--cc-border);
+  --color-cc-ring: var(--cc-ring);
+  --color-cc-destructive: var(--cc-destructive);
+
+  --color-cc-ink: var(--cc-ink);
+  --color-cc-ink-foreground: var(--cc-ink-foreground);
+  --color-cc-ink-muted: var(--cc-ink-muted);
+  --color-cc-ink-line: var(--cc-ink-line);
+  --color-cc-signal: var(--cc-signal);
+  --color-cc-signal-foreground: var(--cc-signal-foreground);
+  --color-cc-signal-ink: var(--cc-signal-ink);
+  --color-cc-pass: var(--cc-pass);
+  --color-cc-pass-ink: var(--cc-pass-ink);
+  --color-cc-warn: var(--cc-warn);
+  --color-cc-fail: var(--cc-fail);
+
+  --color-cc-editor: var(--cc-editor);
+  --color-cc-editor-raised: var(--cc-editor-raised);
+  --color-cc-editor-line: var(--cc-editor-line);
+  --color-cc-editor-fg: var(--cc-editor-fg);
+  --color-cc-editor-dim: var(--cc-editor-dim);
+  --color-cc-syn-keyword: var(--cc-syn-keyword);
+  --color-cc-syn-string: var(--cc-syn-string);
+  --color-cc-syn-fn: var(--cc-syn-fn);
+  --color-cc-syn-type: var(--cc-syn-type);
+  --color-cc-syn-number: var(--cc-syn-number);
+  --color-cc-syn-comment: var(--cc-syn-comment);
+}
+
+.cc-landing {
+  /* CampusCode: warm paper, near-black ink, one vermilion signal colour. */
+  --cc-background: oklch(0.972 0.008 85);
+  --cc-foreground: oklch(0.19 0.012 60);
+  --cc-surface: oklch(0.948 0.01 85);
+  --cc-card: oklch(0.988 0.005 85);
+  --cc-card-foreground: oklch(0.19 0.012 60);
+  --cc-muted: oklch(0.948 0.01 85);
+  --cc-muted-foreground: oklch(0.45 0.015 65);
+  --cc-accent: oklch(0.93 0.014 80);
+  --cc-border: oklch(0.87 0.012 80);
+  --cc-ring: oklch(0.52 0.19 32);
+  --cc-destructive: oklch(0.55 0.21 27);
+
+  --cc-ink: oklch(0.19 0.012 60);
+  --cc-ink-foreground: oklch(0.955 0.008 85);
+  --cc-ink-muted: oklch(0.72 0.012 80);
+  --cc-ink-line: oklch(0.32 0.012 60);
+  --cc-signal: oklch(0.67 0.2 36);
+  --cc-signal-foreground: oklch(0.17 0.012 60);
+  --cc-signal-ink: oklch(0.5 0.19 32);
+  --cc-pass: oklch(0.72 0.15 150);
+  --cc-pass-ink: oklch(0.44 0.11 150);
+  --cc-warn: oklch(0.78 0.14 80);
+  --cc-fail: oklch(0.66 0.19 25);
+
+  --cc-editor: oklch(0.175 0.01 60);
+  --cc-editor-raised: oklch(0.215 0.011 60);
+  --cc-editor-line: oklch(0.29 0.011 60);
+  --cc-editor-fg: oklch(0.92 0.01 85);
+  --cc-editor-dim: oklch(0.63 0.012 80);
+  --cc-syn-keyword: oklch(0.76 0.15 38);
+  --cc-syn-string: oklch(0.82 0.1 140);
+  --cc-syn-fn: oklch(0.82 0.07 235);
+  --cc-syn-type: oklch(0.85 0.1 88);
+  --cc-syn-number: oklch(0.82 0.1 65);
+  --cc-syn-comment: oklch(0.6 0.012 80);
+
+  --cc-ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background-color: var(--cc-background);
+  color: var(--cc-foreground);
+  font-family: var(--font-cc-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Neutralize legacy unlayered element rules from src/styles/main.css inside landing page */
+@layer base {
+  .cc-landing * {
+    border-color: var(--cc-border);
+  }
+
+  .cc-landing header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: transparent;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+
+  .cc-landing nav {
+    display: block;
+    height: auto;
+    align-items: initial;
+    justify-content: initial;
+  }
+
+  .cc-landing section {
+    position: relative;
+    padding: 0;
+  }
+
+  .cc-landing footer {
+    border-top: 0;
+    padding: 0;
+    margin-top: 0;
+  }
+
+  .cc-landing ::selection {
+    background-color: var(--cc-signal);
+    color: var(--cc-signal-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cc-landing *,
+    .cc-landing *::before,
+    .cc-landing *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Scroll offset for fixed/sticky navbar when jumping to anchor sections */
+.cc-landing [id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Faint column guides, like the margins of a ruled engineering pad. */
+@utility cc-bg-guides {
+  background-image: linear-gradient(to right, var(--cc-border) 1px, transparent 1px);
+  background-size: 25% 100%;
+}
+
+/* Diagonal hatch used for "remaining" portions of bars. */
+@utility cc-bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, currentColor 45%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+}
+
+@utility cc-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  vertical-align: text-bottom;
+  background-color: var(--cc-signal);
+  animation: cc-caret-blink 1.1s steps(1) infinite;
+}
+
+@utility cc-rise-in {
+  animation: cc-rise-in 0.28s ease-out both;
+}
+
+@keyframes cc-caret-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cc-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll reveal: <Reveal> sets data-reveal only on content that starts below the fold. */
+.cc-landing [data-reveal] {
+  transition:
+    opacity 0.7s var(--cc-ease-out-quart) var(--reveal-delay, 0ms),
+    transform 0.7s var(--cc-ease-out-quart) var(--reveal-delay, 0ms);
+}
+
+.cc-landing [data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* Bars and rules that draw themselves once their revealed parent scrolls in. */
+.cc-landing .cc-grow-x,
+.cc-landing .cc-grow-y {
+  transition: transform 0.9s var(--cc-ease-out-quart)
+    calc(var(--reveal-delay, 0ms) + 200ms + var(--grow-delay, 0ms));
+}
+
+.cc-landing .cc-grow-x {
+  transform-origin: left center;
+}
+
+.cc-landing .cc-grow-y {
+  transform-origin: center bottom;
+}
+
+.cc-landing [data-reveal="hidden"] .cc-grow-x {
+  transform: scaleX(0);
+}
+
+.cc-landing [data-reveal="hidden"] .cc-grow-y {
+  transform: scaleY(0);
+}
+
+/* First-screen entrance, played once on load. */
+.cc-landing .cc-enter {
+  animation: cc-enter 0.75s var(--cc-ease-out-quart) var(--enter-delay, 0ms) both;
+}
+
+.cc-landing .cc-draw-x {
+  transform-origin: left center;
+  animation: cc-draw-x 0.6s var(--cc-ease-out-quart) var(--enter-delay, 0ms) both;
+}
+
+.cc-landing .cc-blink {
+  animation: cc-caret-blink 1.1s steps(1) infinite;
+}
+
+@keyframes cc-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cc-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

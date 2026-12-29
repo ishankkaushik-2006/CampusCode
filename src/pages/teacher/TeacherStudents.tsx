@@ -1,15 +1,58 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { TeacherLayout } from '../../components/teacher/TeacherLayout'
-import { initialStudents, StudentItem } from '../../data/teacherMockData'
+import { api } from '../../services/api'
+
+export interface RealStudentItem {
+  id: string
+  name: string
+  email: string
+  username?: string
+  department: string
+  college?: string
+  problemsSolved: number
+  totalSubmissions: number
+  accuracyRate: string
+  contestRating: number
+  lastActive: string
+  joinedDate: string
+  avatarColor: string
+}
 
 export function TeacherStudents() {
-  const [students, setStudents] = useState<StudentItem[]>(initialStudents)
+  const [students, setStudents] = useState<RealStudentItem[]>([])
   const [search, setSearch] = useState('')
   const [deptFilter, setDeptFilter] = useState('All')
-  const [selectedStudent, setSelectedStudent] = useState<StudentItem | null>(null)
+  const [selectedStudent, setSelectedStudent] = useState<RealStudentItem | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadStudents = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await api.getTeacherStudents()
+      if (res.success && Array.isArray(res.data?.students)) {
+        setStudents(res.data.students)
+      } else {
+        setError(res.message || 'Failed to load students.')
+      }
+    } catch {
+      setError('Network error while fetching student roster.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    loadStudents()
+  }, [])
 
   const filteredStudents = students.filter((s) => {
-    const matchesSearch = s.name.toLowerCase().includes(search.toLowerCase()) || s.email.toLowerCase().includes(search.toLowerCase())
+    const q = search.toLowerCase()
+    const matchesSearch =
+      s.name.toLowerCase().includes(q) ||
+      s.email.toLowerCase().includes(q) ||
+      (s.username && s.username.toLowerCase().includes(q))
     const matchesDept = deptFilter === 'All' || s.department === deptFilter
     return matchesSearch && matchesDept
   })
@@ -21,11 +64,11 @@ export function TeacherStudents() {
         <div className="tch-card-header">
           <h2 className="tch-card-title">👨‍🎓 Student Management ({filteredStudents.length})</h2>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <div className="tch-search-box" style={{ width: '220px' }}>
+            <div className="tch-search-box" style={{ width: '240px' }}>
               <span>🔍</span>
               <input
                 type="text"
-                placeholder="Search student name or email..."
+                placeholder="Search student name, email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -37,6 +80,7 @@ export function TeacherStudents() {
               onChange={(e) => setDeptFilter(e.target.value)}
             >
               <option value="All">All Departments</option>
+              <option value="Computer Science">Computer Science</option>
               <option value="CSE">CSE</option>
               <option value="IT">IT</option>
               <option value="ECE">ECE</option>
@@ -44,6 +88,30 @@ export function TeacherStudents() {
             </select>
           </div>
         </div>
+
+        {error && (
+          <div style={{
+            background: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            color: 'var(--color-red)',
+            padding: '12px 16px',
+            borderRadius: '8px',
+            fontSize: '13px',
+            marginBottom: '16px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}>
+            <span>⚠️ {error}</span>
+            <button
+              onClick={loadStudents}
+              className="tch-btn tch-btn-ghost"
+              style={{ padding: '4px 8px', fontSize: '12px' }}
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Table */}
         <div className="tch-table-wrapper">
@@ -75,7 +143,7 @@ export function TeacherStudents() {
                         {std.name.substring(0, 2).toUpperCase()}
                       </div>
                       <div>
-                        <div style={{ fontWeight: 600, color: '#f8fafc' }}>{std.name}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--cc-foreground)' }}>{std.name}</div>
                         <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>{std.email}</div>
                       </div>
                     </div>
@@ -101,6 +169,28 @@ export function TeacherStudents() {
               ))}
             </tbody>
           </table>
+
+          {loading && students.length === 0 && (
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-muted)', fontSize: '13px' }}>
+              Loading registered students...
+            </div>
+          )}
+
+          {!loading && filteredStudents.length === 0 && (
+            <div style={{ padding: '50px 20px', textAlign: 'center', color: 'var(--color-muted)', fontSize: '13px' }}>
+              <div style={{ fontSize: '32px', marginBottom: '8px' }}>👨‍🎓</div>
+              {search || deptFilter !== 'All' ? (
+                <div>No students match your filter criteria.</div>
+              ) : (
+                <>
+                  <div style={{ fontWeight: 600, color: 'var(--cc-foreground)', fontSize: '14px' }}>No students registered yet</div>
+                  <div style={{ fontSize: '12px', marginTop: '4px' }}>
+                    When students register an account on CampusCode, their profiles and performance metrics will automatically appear here.
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -121,7 +211,9 @@ export function TeacherStudents() {
                 </div>
                 <div>
                   <h3 className="tch-modal-title">{selectedStudent.name}</h3>
-                  <p style={{ fontSize: '12px', color: 'var(--color-muted)', margin: 0 }}>{selectedStudent.email} · {selectedStudent.department}</p>
+                  <p style={{ fontSize: '12px', color: 'var(--color-muted)', margin: 0 }}>
+                    {selectedStudent.email} · {selectedStudent.department}
+                  </p>
                 </div>
               </div>
               <button
@@ -137,41 +229,50 @@ export function TeacherStudents() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', background: 'var(--color-bg)', padding: '12px', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>Problems Solved</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-accent)' }}>{selectedStudent.problemsSolved}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-accent)' }}>
+                    {selectedStudent.problemsSolved}
+                  </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>Submissions</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: '#f8fafc' }}>{selectedStudent.totalSubmissions}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--cc-foreground)' }}>
+                    {selectedStudent.totalSubmissions}
+                  </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>Accuracy</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-green)' }}>{selectedStudent.accuracyRate}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-green)' }}>
+                    {selectedStudent.accuracyRate}
+                  </div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>Contest Rating</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-accent2)' }}>{selectedStudent.contestRating}</div>
-                </div>
-              </div>
-
-              {/* Performance Details */}
-              <div>
-                <h4 style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc', marginBottom: '8px' }}>Recent Student Submissions</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '8px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px', border: '1px solid var(--color-border)' }}>
-                    <span>Two Sum (C++)</span>
-                    <span style={{ color: 'var(--color-green)', fontWeight: 600 }}>✓ Accepted</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '8px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px', border: '1px solid var(--color-border)' }}>
-                    <span>Container With Most Water (Python)</span>
-                    <span style={{ color: 'var(--color-orange)', fontWeight: 600 }}>⏱ TLE</span>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--color-accent2)' }}>
+                    {selectedStudent.contestRating}
                   </div>
                 </div>
               </div>
 
-              <div>
-                <h4 style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc', marginBottom: '8px' }}>Contest Participation</h4>
-                <div style={{ fontSize: '12px', color: 'var(--color-muted)', background: 'rgba(255,255,255,0.02)', padding: '10px 12px', borderRadius: '6px', border: '1px solid var(--color-border)' }}>
-                  🏆 Participated in 6 contests (Best Rank: #3 in Weekly Contest #41)
+              {/* Account Details */}
+              <div style={{ background: 'var(--cc-surface)', padding: '14px', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
+                <h4 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--cc-foreground)', margin: '0 0 10px' }}>Student Profile Information</h4>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '12px' }}>
+                  <div>
+                    <span style={{ color: 'var(--color-muted)' }}>Account ID: </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--cc-muted-foreground)' }}>{selectedStudent.id.substring(0, 13)}...</span>
+                  </div>
+                  <div>
+                    <span style={{ color: 'var(--color-muted)' }}>Username: </span>
+                    <span style={{ color: 'var(--cc-foreground)' }}>@{selectedStudent.username || 'student'}</span>
+                  </div>
+                  <div>
+                    <span style={{ color: 'var(--color-muted)' }}>Joined: </span>
+                    <span style={{ color: 'var(--cc-foreground)' }}>{selectedStudent.joinedDate}</span>
+                  </div>
+                  <div>
+                    <span style={{ color: 'var(--color-muted)' }}>Last Activity: </span>
+                    <span style={{ color: 'var(--cc-foreground)' }}>{selectedStudent.lastActive}</span>
+                  </div>
                 </div>
               </div>
             </div>

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ArrowRight, Calendar, Clock, Trophy, Users } from 'lucide-react'
 import { AppHeader } from '../components/AppHeader'
 import { MOCK_CONTESTS } from '../data/mockData'
+import { PageEyebrow } from '../components/ui/PlatformUI'
 
 export function ContestsPage() {
   const navigate = useNavigate()
@@ -10,116 +12,132 @@ export function ContestsPage() {
   const filteredContests = MOCK_CONTESTS.filter((c) => filterTab === 'All' || c.status === filterTab)
 
   return (
-    <div style={{ background: 'var(--color-bg)', minHeight: '100vh', color: 'var(--color-text)' }}>
+    <div className="min-h-screen bg-[var(--cc-background)] text-[var(--cc-foreground)]">
       <AppHeader activeTab="/contests" />
 
-      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '36px 24px 80px' }}>
+      <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* Banner */}
-        <div style={{
-          background: 'radial-gradient(600px 200px at 0% 0%, rgba(251,146,60,0.12), transparent 70%), var(--color-surface)',
-          border: '1px solid var(--color-border)',
-          borderRadius: '16px',
-          padding: '32px',
-          marginBottom: '32px',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px',
-        }}>
+        <div
+          className="mb-8 flex flex-wrap items-end justify-between gap-6 rounded-md border border-[var(--cc-border)] bg-[var(--cc-card)] p-6 sm:p-8"
+          style={{ boxShadow: '5px 5px 0 0 var(--cc-border)' }}
+        >
           <div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 8px' }}>
-              Coding Contests 🏆
+            <div className="mb-3">
+              <PageEyebrow>Competitive Programming</PageEyebrow>
+            </div>
+            <h1 className="font-cc-display text-3xl font-semibold tracking-tight text-[var(--cc-foreground)]">
+              Coding Contests
             </h1>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.92rem', color: 'var(--color-muted)', margin: 0, maxWidth: '540px' }}>
-              Test your speed, accuracy, and algorithmic ranking in timed college leagues and open programming contests.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--cc-muted-foreground)]">
+              Test your speed, accuracy, and algorithmic problem-solving in timed college rounds.
             </p>
           </div>
 
-          <div style={{ display: 'flex', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '4px' }}>
-            {(['All', 'Active', 'Upcoming', 'Past'] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setFilterTab(tab)}
-                style={{
-                  padding: '6px 16px', borderRadius: '7px',
-                  fontFamily: 'var(--font-display)', fontSize: '0.82rem',
-                  fontWeight: filterTab === tab ? 600 : 500,
-                  color: filterTab === tab ? '#f8fafc' : 'var(--color-muted)',
-                  background: filterTab === tab ? 'rgba(251,146,60,0.15)' : 'transparent',
-                  border: 'none', cursor: 'pointer',
-                }}
-              >
-                {tab}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-1 rounded-sm border border-[var(--cc-border)] bg-[var(--cc-surface)] p-1">
+            {(['All', 'Active', 'Upcoming', 'Past'] as const).map((tab) => {
+              const active = filterTab === tab
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFilterTab(tab)}
+                  className="cursor-pointer rounded-[3px] px-3.5 py-1.5 font-cc-mono text-xs font-medium transition-colors"
+                  style={{
+                    background: active ? 'var(--cc-ink)' : 'transparent',
+                    color: active ? 'var(--cc-ink-foreground)' : 'var(--cc-muted-foreground)',
+                  }}
+                >
+                  {tab}
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        {/* Contests Cards Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
+        {/* Contests Grid */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredContests.map((contest) => {
             const isLive = contest.status === 'Active'
             const isUp = contest.status === 'Upcoming'
 
             return (
-              <div
+              <article
                 key={contest.id}
+                className="flex flex-col rounded-md border bg-[var(--cc-card)] p-6 transition-transform duration-150 hover:-translate-y-0.5"
                 style={{
-                  background: 'var(--color-surface)',
-                  border: `1px solid ${isLive ? 'rgba(251,146,60,0.4)' : 'var(--color-border)'}`,
-                  borderRadius: '14px',
-                  padding: '28px',
-                  display: 'flex', flexDirection: 'column', gap: '16px',
-                  boxShadow: isLive ? '0 12px 32px rgba(251,146,60,0.1)' : 'none',
+                  borderColor: isLive ? 'var(--cc-ink)' : 'var(--cc-border)',
+                  boxShadow: isLive ? '5px 5px 0 0 var(--cc-signal)' : 'none',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{
-                    fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700,
-                    padding: '4px 10px', borderRadius: '20px',
-                    color: isLive ? '#fb923c' : isUp ? '#22d3ee' : 'var(--color-muted)',
-                    background: isLive ? 'rgba(251,146,60,0.15)' : isUp ? 'rgba(34,211,238,0.12)' : 'rgba(255,255,255,0.04)',
-                    border: `1px solid ${isLive ? 'rgba(251,146,60,0.3)' : isUp ? 'rgba(34,211,238,0.3)' : 'var(--color-border)'}`,
-                  }}>
-                    {isLive ? '🔴 LIVE NOW' : isUp ? '📅 UPCOMING' : '⏹️ COMPLETED'}
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-cc-mono text-[10.5px] font-semibold uppercase tracking-[0.08em]"
+                    style={{
+                      color: isLive
+                        ? 'var(--cc-signal-foreground)'
+                        : isUp
+                          ? 'var(--cc-foreground)'
+                          : 'var(--cc-muted-foreground)',
+                      background: isLive
+                        ? 'var(--cc-signal)'
+                        : isUp
+                          ? 'var(--cc-surface)'
+                          : 'var(--cc-background)',
+                      borderColor: isLive ? 'var(--cc-signal)' : 'var(--cc-border)',
+                    }}
+                  >
+                    {isLive ? (
+                      <span className="size-1.5 rounded-full bg-[var(--cc-signal-foreground)]" />
+                    ) : isUp ? (
+                      <Calendar className="size-3" />
+                    ) : null}
+                    {isLive ? 'Live Now' : isUp ? 'Upcoming' : 'Completed'}
                   </span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--color-muted)' }}>
-                    ⏱️ {contest.duration}
+                  <span className="inline-flex items-center gap-1 font-cc-mono text-xs text-[var(--cc-muted-foreground)]">
+                    <Clock className="size-3.5" />
+                    {contest.duration}
                   </span>
                 </div>
 
-                <div>
-                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: '0 0 8px' }}>
-                    {contest.title}
-                  </h3>
-                  <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.88rem', color: 'var(--color-muted)', lineHeight: 1.6, margin: 0 }}>
-                    {contest.description}
-                  </p>
-                </div>
+                <h2 className="font-cc-display text-xl font-semibold leading-snug tracking-tight text-[var(--cc-foreground)]">
+                  {contest.title}
+                </h2>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--cc-muted-foreground)]">
+                  {contest.description}
+                </p>
 
-                <div style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  padding: '12px 14px', background: 'rgba(255,255,255,0.02)',
-                  borderRadius: '8px', border: '1px solid var(--color-border)',
-                  fontFamily: 'var(--font-mono)', fontSize: '0.82rem',
-                }}>
-                  <div><strong style={{ color: 'var(--color-accent)' }}>{contest.problemsCount}</strong> Problems</div>
-                  <div><strong style={{ color: '#f8fafc' }}>{contest.participantsCount}</strong> Registered</div>
-                </div>
+                <dl className="my-5 grid grid-cols-2 gap-3 border-y border-dashed border-[var(--cc-border-strong)] py-3.5 font-cc-mono text-xs">
+                  <div>
+                    <dt className="text-[10.5px] uppercase tracking-wider text-[var(--cc-muted-foreground)]">
+                      Problems
+                    </dt>
+                    <dd className="mt-0.5 flex items-center gap-1 font-semibold text-[var(--cc-foreground)]">
+                      <Trophy className="size-3.5 text-[var(--cc-signal-ink)]" />
+                      {contest.problemsCount}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10.5px] uppercase tracking-wider text-[var(--cc-muted-foreground)]">
+                      Registered
+                    </dt>
+                    <dd className="mt-0.5 flex items-center gap-1 font-semibold text-[var(--cc-foreground)]">
+                      <Users className="size-3.5 text-[var(--cc-muted-foreground)]" />
+                      {contest.participantsCount}
+                    </dd>
+                  </div>
+                </dl>
 
                 <button
+                  type="button"
                   onClick={() => navigate(`/contests/${contest.id}`)}
-                  style={{
-                    marginTop: '4px',
-                    width: '100%', padding: '12px',
-                    borderRadius: '8px',
-                    background: isLive ? 'var(--color-orange)' : 'var(--color-surface2)',
-                    color: isLive ? '#080c14' : '#f8fafc',
-                    border: `1px solid ${isLive ? 'transparent' : 'var(--color-border)'}`,
-                    fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.9rem',
-                    cursor: 'pointer',
-                  }}
+                  className={isLive ? 'btn btn-signal w-full' : 'btn btn-primary w-full'}
                 >
-                  {isLive ? 'Enter Contest Room →' : isUp ? 'Register / Details →' : 'View Leaderboard & Problems →'}
+                  <span>
+                    {isLive ? 'Enter Contest Room' : isUp ? 'View Details' : 'View Problems & Standings'}
+                  </span>
+                  <ArrowRight className="size-4" />
                 </button>
-              </div>
+              </article>
             )
           })}
         </div>

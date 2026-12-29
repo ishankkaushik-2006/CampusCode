@@ -1,6 +1,14 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { AlertCircle, ArrowRight } from 'lucide-react'
 import { AuthLayout } from '../components/AuthLayout'
+import {
+  ccErrorAlertStyle,
+  ccInputStyle,
+  ccLabelStyle,
+  ccSignalBtnStyle,
+} from '../components/ui/PlatformUI'
+import { api } from '../services/api'
 
 export function SignupPage() {
   const navigate = useNavigate()
@@ -11,7 +19,7 @@ export function SignupPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (password !== confirmPassword) {
       setError('Passwords do not match')
@@ -19,169 +27,105 @@ export function SignupPage() {
     }
     setError('')
     setLoading(true)
-    setTimeout(() => {
-      setLoading(false)
+
+    try {
+      const username = email.split('@')[0] || name.toLowerCase().replace(/[^a-z0-9]/g, '')
+      const res = await api.register(name, email, username, password, 'STUDENT')
+
+      if (!res.success) {
+        setError(res.message || 'Registration failed')
+        return
+      }
+
       navigate('/dashboard')
-    }, 400)
+    } catch {
+      setError('Network error. Please check if backend server is running.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <AuthLayout title="Create Account" subtitle="Join 42,000+ students practicing coding on CampusCode">
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <AuthLayout
+      eyebrow="Student Registration"
+      title="Create Account"
+      subtitle="Start practicing DSA problems and tracking your progress on CampusCode."
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {error && (
-          <div style={{
-            padding: '10px 14px', borderRadius: '8px',
-            background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-            color: '#ef4444', fontFamily: 'var(--font-body)', fontSize: '0.82rem',
-          }}>
-            {error}
+          <div style={ccErrorAlertStyle} className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
         <div>
-          <label style={{
-            display: 'block', fontFamily: 'var(--font-display)', fontSize: '0.85rem',
-            fontWeight: 600, color: 'var(--color-text)', marginBottom: '6px',
-          }}>
-            Full Name
-          </label>
+          <label htmlFor="signup-name" style={ccLabelStyle}>Full Name</label>
           <input
+            id="signup-name"
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Alex Rivers"
-            style={{
-              width: '100%',
-              padding: '11px 14px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid var(--color-border)',
-              color: '#f8fafc',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.88rem',
-              outline: 'none',
-            }}
+            placeholder="Your full name"
+            style={ccInputStyle}
           />
         </div>
 
         <div>
-          <label style={{
-            display: 'block', fontFamily: 'var(--font-display)', fontSize: '0.85rem',
-            fontWeight: 600, color: 'var(--color-text)', marginBottom: '6px',
-          }}>
-            College Email
-          </label>
+          <label htmlFor="signup-email" style={ccLabelStyle}>College Email</label>
           <input
+            id="signup-email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="alex@college.edu"
-            style={{
-              width: '100%',
-              padding: '11px 14px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid var(--color-border)',
-              color: '#f8fafc',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.88rem',
-              outline: 'none',
-            }}
+            placeholder="you@college.edu"
+            style={ccInputStyle}
           />
         </div>
 
         <div>
-          <label style={{
-            display: 'block', fontFamily: 'var(--font-display)', fontSize: '0.85rem',
-            fontWeight: 600, color: 'var(--color-text)', marginBottom: '6px',
-          }}>
-            Password
-          </label>
+          <label htmlFor="signup-password" style={ccLabelStyle}>Password</label>
           <input
+            id="signup-password"
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            style={{
-              width: '100%',
-              padding: '11px 14px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid var(--color-border)',
-              color: '#f8fafc',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.88rem',
-              outline: 'none',
-            }}
+            style={ccInputStyle}
           />
         </div>
 
         <div>
-          <label style={{
-            display: 'block', fontFamily: 'var(--font-display)', fontSize: '0.85rem',
-            fontWeight: 600, color: 'var(--color-text)', marginBottom: '6px',
-          }}>
-            Confirm Password
-          </label>
+          <label htmlFor="signup-confirm" style={ccLabelStyle}>Confirm Password</label>
           <input
+            id="signup-confirm"
             type="password"
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="••••••••"
-            style={{
-              width: '100%',
-              padding: '11px 14px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid var(--color-border)',
-              color: '#f8fafc',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.88rem',
-              outline: 'none',
-            }}
+            style={ccInputStyle}
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          style={{
-            marginTop: '8px',
-            width: '100%',
-            padding: '13px',
-            borderRadius: '8px',
-            background: 'var(--color-accent)',
-            color: '#080c14',
-            fontFamily: 'var(--font-display)',
-            fontWeight: 700,
-            fontSize: '0.95rem',
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: '0 4px 20px rgba(34,211,238,0.3)',
-            opacity: loading ? 0.7 : 1,
-          }}
+          style={{ ...ccSignalBtnStyle, width: '100%', padding: '12px 18px', marginTop: '6px', opacity: loading ? 0.65 : 1 }}
         >
-          {loading ? 'Creating Account...' : 'Get Started Free →'}
+          <span>{loading ? 'Creating Account…' : 'Create Student Account'}</span>
+          {!loading && <ArrowRight className="size-4" />}
         </button>
 
-        <div style={{ textAlign: 'center', marginTop: '10px' }}>
-          <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--color-muted)' }}>
-            Already have an account?{' '}
-          </span>
-          <Link
-            to="/login"
-            style={{
-              fontFamily: 'var(--font-body)', fontSize: '0.85rem',
-              fontWeight: 600, color: 'var(--color-accent)', textDecoration: 'none',
-            }}
-          >
+        <p className="mt-2 text-center text-sm text-[var(--cc-muted-foreground)]">
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-[var(--cc-signal-ink)] hover:underline">
             Log In
           </Link>
-        </div>
+        </p>
       </form>
     </AuthLayout>
   )

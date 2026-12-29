@@ -118,15 +118,15 @@ export function CreateContest() {
                     justifyContent: 'space-between',
                     padding: '12px 16px',
                     borderRadius: '8px',
-                    background: isSelected ? 'rgba(167,139,250,0.1)' : 'var(--color-bg)',
-                    border: `1px solid ${isSelected ? 'rgba(167,139,250,0.4)' : 'var(--color-border)'}`,
+                    background: isSelected ? 'color-mix(in oklab, var(--cc-signal) 10%, transparent)' : 'var(--color-bg)',
+                    border: `1px solid ${isSelected ? 'var(--cc-signal)' : 'var(--color-border)'}`,
                     cursor: 'pointer',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <input type="checkbox" checked={isSelected} readOnly />
                     <div>
-                      <div style={{ fontWeight: 600, color: '#f8fafc' }}>{prob.title}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--cc-foreground)' }}>{prob.title}</div>
                       <div style={{ fontSize: '11px', color: 'var(--color-muted)' }}>{prob.topic} · {prob.difficulty}</div>
                     </div>
                   </div>
@@ -147,7 +147,7 @@ export function CreateContest() {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '20px' }}>
               <input type="checkbox" id="lateJoin" checked={allowLateJoin} onChange={(e) => setAllowLateJoin(e.target.checked)} />
-              <label htmlFor="lateJoin" style={{ fontSize: '13px', color: '#f8fafc', cursor: 'pointer' }}>
+              <label htmlFor="lateJoin" style={{ fontSize: '13px', color: 'var(--cc-foreground)', cursor: 'pointer' }}>
                 Allow students to join after contest start time
               </label>
             </div>

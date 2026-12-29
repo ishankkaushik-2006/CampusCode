@@ -1,92 +1,77 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { BrandLogo, PageEyebrow } from './ui/PlatformUI'
 
 interface AuthLayoutProps {
   children: React.ReactNode
   title: string
   subtitle: string
+  eyebrow?: string
+  maxWidth?: number
 }
 
-export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
+export function AuthLayout({
+  children,
+  title,
+  subtitle,
+  eyebrow = 'CampusCode Account',
+  maxWidth = 460,
+}: AuthLayoutProps) {
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'var(--color-bg)',
-      color: 'var(--color-text)',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center',
-      position: 'relative',
-      overflow: 'hidden',
-      padding: '40px 20px',
-    }}>
-      {/* Background ambient glow orbs */}
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 0 }}>
-        <div style={{
-          position: 'absolute', top: '15%', left: '10%',
-          width: 450, height: 450, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(34,211,238,0.08) 0%, transparent 70%)',
-          animation: 'orb-drift 14s ease-in-out infinite',
-        }} />
-        <div style={{
-          position: 'absolute', bottom: '15%', right: '10%',
-          width: 420, height: 420, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(167,139,250,0.08) 0%, transparent 70%)',
-          animation: 'orb-drift-2 18s ease-in-out infinite',
-        }} />
+    <div
+      className="relative flex min-h-screen flex-col items-center justify-center px-5 py-10 sm:py-14"
+      style={{
+        backgroundColor: 'var(--cc-background)',
+        color: 'var(--cc-foreground)',
+        fontFamily: 'var(--font-body)',
+      }}
+    >
+      {/* Subtle ruled engineering guides matching landing page Hero */}
+      <div
+        aria-hidden="true"
+        className="cc-grid-guides pointer-events-none fixed inset-y-0 left-1/2 w-full max-w-[1200px] -translate-x-1/2 border-r border-[var(--cc-border)] opacity-55"
+      />
+
+      {/* Brand Header */}
+      <div className="relative z-10 mb-7 text-center">
+        <BrandLogo size={38} to="/" />
       </div>
 
-      {/* Header Logo */}
-      <div style={{ position: 'relative', zIndex: 1, marginBottom: '32px', textAlign: 'center' }}>
-        <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '8px',
-            background: 'linear-gradient(135deg, var(--color-accent), var(--color-accent2))',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(34,211,238,0.3)',
-          }}>
-            <svg width="18" height="18" fill="none" viewBox="0 0 14 14">
-              <path d="M2 4l4 3-4 3" stroke="#080c14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M8 10h4" stroke="#080c14" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
+      {/* Card */}
+      <div
+        className="relative z-10 w-full rounded-md border border-[var(--cc-ink)] bg-[var(--cc-card)] p-6 sm:p-8"
+        style={{
+          maxWidth: `${maxWidth}px`,
+          boxShadow: '8px 8px 0 0 var(--cc-border)',
+          animation: 'modal-fade-up 0.25s var(--cc-ease-out-quart)',
+        }}
+      >
+        <div className="mb-6 text-center">
+          <div className="mb-3 flex justify-center">
+            <PageEyebrow>{eyebrow}</PageEyebrow>
           </div>
-          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.4rem', color: '#f8fafc', letterSpacing: '-0.02em' }}>
-            Campus<span style={{ color: 'var(--color-accent)' }}>Code</span>
-          </span>
-        </Link>
-      </div>
-
-      {/* Card Container */}
-      <div style={{
-        position: 'relative', zIndex: 1,
-        width: '100%', maxWidth: '440px',
-        background: 'var(--color-surface)',
-        border: '1px solid var(--color-border)',
-        borderRadius: '16px',
-        padding: '36px 32px',
-        boxShadow: '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(34,211,238,0.06)',
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <h1 style={{
-            fontFamily: 'var(--font-display)', fontSize: '1.6rem', fontWeight: 700,
-            color: '#f8fafc', margin: '0 0 8px', letterSpacing: '-0.01em',
-          }}>{title}</h1>
-          <p style={{
-            fontFamily: 'var(--font-body)', fontSize: '0.88rem', color: 'var(--color-muted)',
-            lineHeight: 1.6, margin: 0,
-          }}>{subtitle}</p>
+          <h1
+            className="font-cc-display font-semibold tracking-tight text-[var(--cc-foreground)]"
+            style={{ fontSize: '1.65rem', lineHeight: 1.15, letterSpacing: '-0.025em', margin: '0 0 8px' }}
+          >
+            {title}
+          </h1>
+          <p
+            className="text-sm leading-relaxed text-[var(--cc-muted-foreground)]"
+            style={{ margin: 0 }}
+          >
+            {subtitle}
+          </p>
         </div>
 
         {children}
       </div>
 
-      {/* Footer copyright note */}
-      <div style={{ position: 'relative', zIndex: 1, marginTop: '28px', textAlign: 'center' }}>
-        <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(100,116,139,0.5)', margin: 0 }}>
-          © {new Date().getFullYear()} CampusCode Inc. All rights reserved.
-        </p>
-      </div>
+      {/* Footer note */}
+      <p
+        className="relative z-10 mt-7 text-center font-cc-mono text-[11px] text-[var(--cc-muted-foreground)]"
+      >
+        © {new Date().getFullYear()} CampusCode. All rights reserved.
+      </p>
     </div>
   )
 }

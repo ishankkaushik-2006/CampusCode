@@ -1,44 +1,58 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
+import {
+  BarChart3,
+  Code2,
+  FileCode2,
+  FlaskConical,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  Trophy,
+  User,
+  Users,
+} from 'lucide-react'
+import { clearAuth } from '../../services/api'
+import { BrandLogo } from '../ui/PlatformUI'
 
 interface TeacherSidebarProps {
   mobileOpen: boolean
   setMobileOpen: (open: boolean) => void
 }
 
+const NAV_ITEMS = [
+  { path: '/teacher/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/teacher/students', label: 'Students', icon: Users },
+  { path: '/teacher/problems', label: 'Problems', icon: Code2 },
+  { path: '/teacher/test-cases', label: 'Test Cases', icon: FlaskConical },
+  { path: '/teacher/contests', label: 'Contests', icon: Trophy },
+  { path: '/teacher/submissions', label: 'Submissions', icon: FileCode2 },
+  { path: '/teacher/analytics', label: 'Analytics', icon: BarChart3 },
+] as const
+
+const BOTTOM_ITEMS = [
+  { path: '/teacher/profile', label: 'Profile', icon: User },
+  { path: '/teacher/settings', label: 'Settings', icon: Settings },
+] as const
+
 export function TeacherSidebar({ mobileOpen, setMobileOpen }: TeacherSidebarProps) {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const navItems = [
-    { path: '/teacher/dashboard', label: 'Dashboard', icon: '📊' },
-    { path: '/teacher/students', label: 'Students', icon: '👨‍🎓' },
-    { path: '/teacher/problems', label: 'Problems', icon: '💻' },
-    { path: '/teacher/test-cases', label: 'Test Cases', icon: '🧪' },
-    { path: '/teacher/contests', label: 'Contests', icon: '🏆' },
-    { path: '/teacher/submissions', label: 'Submissions', icon: '📝' },
-    { path: '/teacher/analytics', label: 'Analytics', icon: '📈' },
-  ]
-
-  const bottomItems = [
-    { path: '/teacher/profile', label: 'Profile', icon: '👤' },
-    { path: '/teacher/settings', label: 'Settings', icon: '⚙️' },
-  ]
-
   const handleLogout = () => {
+    clearAuth('TEACHER')
     navigate('/teacher/login')
   }
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.6)',
-            backdropFilter: 'blur(4px)',
+            background: 'color-mix(in oklab, var(--cc-ink) 55%, transparent)',
+            backdropFilter: 'blur(3px)',
             zIndex: 89,
           }}
         />
@@ -46,55 +60,58 @@ export function TeacherSidebar({ mobileOpen, setMobileOpen }: TeacherSidebarProp
 
       <aside className={`tch-sidebar ${mobileOpen ? 'open' : ''}`}>
         <div className="tch-sidebar-header">
-          <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{
-              width: '28px', height: '28px', borderRadius: '6px',
-              background: 'linear-gradient(135deg, var(--color-accent2), var(--color-accent))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 800, color: '#080c14', fontSize: '14px',
-            }}>⚡</div>
-            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.1rem', color: '#f8fafc' }}>
-              Campus<span style={{ color: 'var(--color-accent2)' }}>Code</span>
-            </span>
-          </Link>
-          <span className="tch-role-badge">Teacher</span>
+          <BrandLogo size={28} to="/" />
+          <span className="tch-role-badge">Faculty</span>
         </div>
 
-        <nav className="tch-sidebar-nav">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
+        <nav className="tch-sidebar-nav" aria-label="Teacher Navigation">
+          {NAV_ITEMS.map(({ path, label, icon: Icon }) => {
+            const isActive = location.pathname === path || location.pathname.startsWith(`${path}/`)
             return (
               <div
-                key={item.path}
+                key={path}
                 className={`tch-nav-item ${isActive ? 'active' : ''}`}
                 onClick={() => {
                   setMobileOpen(false)
-                  navigate(item.path)
+                  navigate(path)
                 }}
               >
-                <span className="tch-nav-icon">{item.icon}</span>
-                <span>{item.label}</span>
+                <span className="tch-nav-icon">
+                  <Icon className="size-4" strokeWidth={1.75} />
+                </span>
+                <span>{label}</span>
               </div>
             )
           })}
 
-          <div style={{ margin: '16px 0 8px 12px', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <div
+            className="font-cc-mono"
+            style={{
+              margin: '18px 0 6px 12px',
+              fontSize: '10px',
+              color: 'var(--cc-muted-foreground)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.1em',
+            }}
+          >
             Management
           </div>
 
-          {bottomItems.map((item) => {
-            const isActive = location.pathname === item.path
+          {BOTTOM_ITEMS.map(({ path, label, icon: Icon }) => {
+            const isActive = location.pathname === path
             return (
               <div
-                key={item.path}
+                key={path}
                 className={`tch-nav-item ${isActive ? 'active' : ''}`}
                 onClick={() => {
                   setMobileOpen(false)
-                  navigate(item.path)
+                  navigate(path)
                 }}
               >
-                <span className="tch-nav-icon">{item.icon}</span>
-                <span>{item.label}</span>
+                <span className="tch-nav-icon">
+                  <Icon className="size-4" strokeWidth={1.75} />
+                </span>
+                <span>{label}</span>
               </div>
             )
           })}
@@ -102,11 +119,12 @@ export function TeacherSidebar({ mobileOpen, setMobileOpen }: TeacherSidebarProp
 
         <div className="tch-sidebar-footer">
           <button
+            type="button"
             onClick={handleLogout}
             className="tch-btn tch-btn-ghost"
             style={{ width: '100%', justifyContent: 'flex-start' }}
           >
-            <span>🚪</span>
+            <LogOut className="size-4" />
             <span>Sign Out</span>
           </button>
         </div>
