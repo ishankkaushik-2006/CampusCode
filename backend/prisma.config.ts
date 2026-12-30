@@ -1,4 +1,5 @@
-import { defineConfig } from "prisma/config";
+import "dotenv/config";
+import { defineConfig, env } from "prisma/config";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -6,6 +7,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: "postgresql://postgres:CampusCode2026@localhost:5432/campuscode?schema=public",
+    url: env("DATABASE_URL"),
   },
 });
