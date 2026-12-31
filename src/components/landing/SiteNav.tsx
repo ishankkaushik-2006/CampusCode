@@ -15,7 +15,7 @@ export function SiteNav({ onOpenRoleModal }: { onOpenRoleModal: () => void }) {
         <a
           href="#top"
           aria-label="CampusCode home"
-          className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cc-ring"
+          className="inline-flex shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cc-ring"
         >
           <Logo />
         </a>

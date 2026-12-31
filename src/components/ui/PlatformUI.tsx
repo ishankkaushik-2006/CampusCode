@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import logoSrc from '@/assets/campuscode-logo.png'
+import { CampusCodeMark } from '@/components/CampusCodeLogo'
 import { cn } from '@/lib/utils'
 
-/* ── Brand Identity (matches landing page LogoMark / Logo) ── */
+/* ── Brand Identity (unified CampusCode folded bracket-C mark) ── */
 
 export function BrandLogo({
   size = 32,
@@ -19,28 +19,34 @@ export function BrandLogo({
   className?: string
 }) {
   const inner = (
-    <span className={cn('inline-flex items-center gap-2.5 whitespace-nowrap', className)}>
+    <span className={cn('inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap', className)}>
       <span
-        className={cn(
-          'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] border',
-          inverted
-            ? 'border-[var(--cc-editor-line)] bg-[var(--cc-editor-raised)]'
-            : 'border-[var(--cc-ink)] bg-[var(--cc-ink)]',
-        )}
+        className="inline-flex shrink-0 items-center justify-center"
         style={{ width: size, height: size }}
       >
-        <img src={logoSrc} alt="CampusCode" className="size-full object-cover object-center" />
+        <CampusCodeMark inverted={inverted} className="size-full" title="CampusCode" />
       </span>
       <span
-        className="font-cc-display font-semibold tracking-tight"
+        className="font-cc-display font-semibold leading-none"
         style={{
-          fontSize: size >= 40 ? '1.3rem' : '1.1rem',
+          fontSize: size >= 38 ? '1.25rem' : size <= 28 ? '1.05rem' : '1.125rem',
           color: inverted ? 'var(--cc-ink-foreground)' : 'var(--cc-foreground)',
           letterSpacing: '-0.02em',
         }}
       >
         Campus
-        <span style={{ color: inverted ? 'var(--cc-signal)' : 'var(--cc-signal-ink)' }}>Code</span>
+        <span
+          style={{
+            backgroundImage: inverted
+              ? 'linear-gradient(135deg, #A78BFA 0%, #818CF8 50%, #38BDF8 100%)'
+              : 'linear-gradient(135deg, #7C3AED 0%, #4F46E5 50%, #2563EB 100%)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+          }}
+        >
+          Code
+        </span>
       </span>
       {badge ? (
         <span

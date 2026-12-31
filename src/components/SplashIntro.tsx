@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import '../styles/splash-intro.css'
-import logoSrc from '../assets/campuscode-logo.png'
+import { CampusCodeMark } from './CampusCodeLogo'
 
 interface SplashIntroProps {
   onComplete?: () => void
@@ -149,7 +149,7 @@ export function SplashIntro({ onComplete, forcePlay = false, duration = 3500 }: 
     const centerY = height / 2 - 30
 
     // Spawn 42 particles scattered outside the center
-    const particleColors = ['#00e5ff', '#38bdf8', '#8b5cf6', '#c084fc']
+    const particleColors = ['#a855f7', '#8b5cf6', '#6366f1', '#3b82f6', '#38bdf8']
     const particles: Particle[] = []
 
     for (let i = 0; i < 42; i++) {
@@ -260,9 +260,9 @@ export function SplashIntro({ onComplete, forcePlay = false, duration = 3500 }: 
           <svg className="splash-svg-ring" viewBox="0 0 136 136">
             <defs>
               <linearGradient id="splashRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#00e5ff" />
-                <stop offset="60%" stopColor="#8b5cf6" />
-                <stop offset="100%" stopColor="#00e5ff" />
+                <stop offset="0%" stopColor="#a855f7" />
+                <stop offset="50%" stopColor="#6366f1" />
+                <stop offset="100%" stopColor="#38bdf8" />
               </linearGradient>
             </defs>
             <circle
@@ -289,10 +289,11 @@ export function SplashIntro({ onComplete, forcePlay = false, duration = 3500 }: 
 
           {/* CampusCode Logo Mark */}
           <div className="splash-logo-mark">
-            <img
-              src={logoSrc}
-              alt="CampusCode Logo"
+            <CampusCodeMark
+              inverted
+              glow
               className="splash-logo-img"
+              title="CampusCode Logo"
             />
           </div>
         </div>

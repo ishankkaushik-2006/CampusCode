@@ -54,7 +54,7 @@ export function AppHeader({ activeTab }: AppHeaderProps) {
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Brand & Nav */}
         <div className="flex min-w-0 items-center gap-6 lg:gap-8">
-          <BrandLogo size={30} to="/dashboard" />
+          <BrandLogo size={32} to="/dashboard" />
 
           <nav aria-label="Student Portal" className="hidden items-center gap-1 lg:flex">
             {NAV_ITEMS.map(({ path, label, icon: Icon }) => {

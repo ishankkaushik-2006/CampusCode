@@ -1,21 +1,13 @@
-import logoSrc from '@/assets/campuscode-logo.png'
+import { CampusCodeMark } from '@/components/CampusCodeLogo'
 import { cn } from '@/lib/utils'
 
 export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
-    <span
-      className={cn(
-        'inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[5px] border',
-        inverted
-          ? 'border-cc-editor-line bg-cc-editor-raised'
-          : 'border-cc-ink bg-cc-ink',
-        className,
-      )}
-    >
-      <img
-        src={logoSrc}
-        alt="CampusCode"
-        className="size-full object-cover object-center"
+    <span className={cn('inline-flex size-8 shrink-0 items-center justify-center', className)}>
+      <CampusCodeMark
+        inverted={inverted}
+        className="size-full"
+        title="CampusCode"
       />
     </span>
   )
@@ -23,15 +15,25 @@ export function LogoMark({ className, inverted = false }: { className?: string; 
 
 export function Logo({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
+    <span className={cn('inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap', className)}>
       <LogoMark inverted={inverted} />
       <span
         className={cn(
-          'font-cc-display text-[1.15rem] font-semibold tracking-tight',
+          'font-cc-display text-[1.15rem] font-semibold leading-none tracking-[-0.02em]',
           inverted ? 'text-cc-ink-foreground' : 'text-cc-foreground',
         )}
       >
-        Campus<span className={inverted ? 'text-cc-signal' : 'text-cc-signal-ink'}>Code</span>
+        Campus
+        <span
+          className={cn(
+            'bg-clip-text text-transparent',
+            inverted
+              ? 'bg-gradient-to-r from-[#A78BFA] via-[#818CF8] to-[#38BDF8]'
+              : 'bg-gradient-to-r from-[#7C3AED] via-[#4F46E5] to-[#2563EB]',
+          )}
+        >
+          Code
+        </span>
       </span>
     </span>
   )

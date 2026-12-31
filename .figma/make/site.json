@@ -1,7 +1,9 @@
 {
-  "description": "Enhance your website's interactivity with a captivating sparkle trail that follows the mouse cursor, adding a touch of magic and engagement for users.",
+  "title": "CampusCode | Coding Practice Platform",
+  "description": "CampusCode is a college-focused online coding platform for practicing Data Structures and Algorithms, running automated Judge0 evaluations, joining contests, and tracking progress.",
+  "language": "en",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,

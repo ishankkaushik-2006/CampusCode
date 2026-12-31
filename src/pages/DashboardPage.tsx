@@ -126,7 +126,7 @@ export function DashboardPage() {
       {/* Sidebar Navigation */}
       <aside className={`dash-sidebar ${mobileDrawerOpen ? 'drawer-open' : ''}`}>
         <div className="sidebar-header">
-          <BrandLogo size={30} to="/" />
+          <BrandLogo size={32} to="/" />
         </div>
 
         <nav className="sidebar-nav" aria-label="Student Navigation">
